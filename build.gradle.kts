@@ -6,7 +6,7 @@ plugins {
 group = "com.valhala"
 // Versión con formato x.x.x y cada número entre 0 y 9.
 // Al llegar a x.x.9 la siguiente versión debe ser (x.x+1).0 (ejemplo: 1.0.9 -> 1.1.0).
-version = "1.1.1"
+version = "1.2.0"
 description = "Sistema de crafteos personalizados con GUI y configuración por archivos por zPaulinho"
 
 require(version.toString().split(".").let { parts ->

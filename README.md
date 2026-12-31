@@ -1,235 +1,162 @@
-# ValhalaCraft
+# ValhalaCraft / ValhalaCraft
 
-Sistema de crafteos personalizados para servidores Paper de Minecraft. Crea, edita y gestiona tus propias recetas de crafteo desde una interfaz gráfica en el juego o mediante archivos YAML.
-
----
-
-## Índice
-
-- [Descripción](#descripción)
-- [Características principales](#características-principales)
-- [Tipos de receta soportados](#tipos-de-receta-soportados)
-- [Requisitos y costes por craft](#requisitos-y-costes-por-craft)
-- [Sistema de misiones](#sistema-de-misiones)
-- [Economía](#economía)
-- [Estadísticas y HUD](#estadísticas-y-hud)
-- [Compatibilidad con ítems personalizados](#compatibilidad-con-ítems-personalizados)
-- [PlaceholderAPI](#placeholderapi)
-- [Versiones soportadas](#versiones-soportadas)
-- [Instalación](#instalación)
-- [Comandos](#comandos)
-- [Permisos](#permisos)
-- [Configuración](#configuración)
-- [Construir desde el código fuente](#construir-desde-el-código-fuente)
-- [Autor](#autor)
+> **English** | **Español**
 
 ---
 
-## Descripción
+## English
 
-**ValhalaCraft** es un plugin para Paper que añade un sistema completo de crafteos personalizados al servidor. Permite a los jugadores y al staff crear recetas propias sin necesidad de modificar el código del servidor, usando una GUI intuitiva dentro del juego o editando directamente los archivos `.yml` de la carpeta `crafts/`.
+### What is ValhalaCraft?
 
-Cada receta puede tener sus propios requisitos, costes, límites y restricciones, lo que lo hace ideal para servidores de supervivencia, redes económicas, servidores con progresión personalizada o minijuegos.
+ValhalaCraft is a comprehensive **custom crafting system** for Paper Minecraft servers. It allows server owners and players to create, edit, manage, and delete custom crafting recipes directly from an in-game graphical user interface (GUI) or by manually editing YAML configuration files located in the `crafts/` folder.
+
+Instead of being limited to vanilla Minecraft recipes, ValhalaCraft gives you full control over what players can craft, how much it costs, what requirements must be met, and what rewards they receive.
+
+### Main Features
+
+| Feature | Description |
+|---|---|
+| **GUI in-game** | Create and edit recipes with commands like `/vc gui` and `/vc crear` without leaving the server. |
+| **YAML files** | All recipes are saved in `crafts/*.yml` for easy editing outside the game. |
+| **Multiple recipe types** | Shaped, shapeless, furnace, smoker, blast furnace, campfire, stonecutter, smithing, smithing trim, grindstone, brewing, and crafter (1.21+). |
+| **Customizable requirements** | Money, player level, items, permissions, or missions can be required to use a recipe. |
+| **Optional cost** | `charge` mode to charge money when completing a craft (requires Vault). |
+| **Limits and stock** | Daily limits per player and global server stock. |
+| **World restrictions** | Allow or block crafts in specific worlds. |
+| **Mission system** | Automatic missions with progress tracking, HUD, and rewards. |
+| **Statistics** | Counter of how many times each recipe has been used and player ranking. |
+| **Undo system** | System to revert crafts within a configurable time. |
+| **Sounds and particles** | Visual and sound effects when completing a craft. |
+| **Multi-language** | English and Spanish via `config.yml` (`lang: en` or `lang: es`). |
+| **Multi-version** | Builds for Paper 1.20.6, 1.21.1, 1.21.4, 1.21.10, 1.21.11, 26.2, 26.3, and 26.4. |
+
+### Supported Languages
+
+ValhalaCraft includes two language files inside `plugins/ValhalaCraft/messages/`:
+
+- `messages_en.yml` — English messages
+- `messages_es.yml` — Spanish messages
+
+To change the language, edit `config.yml`:
+
+```yaml
+lang: en   # or "es"
+```
+
+Then place the corresponding file in your server's `plugins/ValhalaCraft/messages/` folder:
+- `messages/messages_en.yml` for English
+- `messages/messages_es.yml` for Spanish
+
+The plugin will copy the default files from the jar on first start if they are missing.
+
+### Commands
+
+| Command | Alias | Description |
+|---|---|---|
+| `/valhallacraft` | `/vc`, `/craft` | Shows the main command menu |
+| `/vc gui <name>` | — | Opens the GUI for a specific craft |
+| `/vc crear` / `/vc create` | — | Creates a new custom craft |
+| `/vc ver` / `/vc view` | — | View craft details |
+| `/vc menu` | — | Opens the crafts menu |
+| `/vc recargar` / `/vc reload` | — | Reloads configuration and crafts without restarting |
+
+### Requirements
+
+- **Server Software:** PaperMC
+- **Supported Versions:** Paper 1.20.6, 1.21.1, 1.21.4, 1.21.10, 1.21.11, 26.2, 26.3, 26.4
+- **Java:** Java 21 (for 1.20.x and 1.21.x) or Java 25 (for 26.x)
+- **Optional:** Vault + economy plugin (for money features), PlaceholderAPI (for placeholders), ItemsAdder/CraftEngine/Oraxen/Nexo (for custom items)
+
+### Downloads
+
+**Version 26.2** is installed directly in the Survival server (`plugins/ValhalaCraft-1.2.0.jar`).
+
+All other versions (**1.20.6, 1.21.1, 1.21.4, 1.21.10, 1.21.11, 26.3, 26.4**) are available as **GitHub Releases** at:
+https://github.com/zPaulinho/ValhalaCraft/releases
+
+Each release includes the `.jar` file for that specific Paper version. Download the one that matches your server's Paper version.
+
+### Author
+
+**zPaulinho**
+
+ValhalaCraft is designed to be lightweight, easy to configure, and compatible with most Paper-based server setups. Ideal for survival servers, economy networks, and communities that want full control over their crafting experience.
 
 ---
 
-## Características principales
+## Español
+
+### ¿Qué es ValhalaCraft?
+
+ValhalaCraft es un **sistema de crafteos personalizados** completo para servidores Paper de Minecraft. Permite a los dueños de servidores y jugadores crear, editar, gestionar y eliminar recetas de crafteo personalizadas directamente desde una interfaz gráfica en el juego (GUI) o editando manualmente archivos de configuración YAML ubicados en la carpeta `crafts/`.
+
+En lugar de limitarse a las recetas de vanilla Minecraft, ValhalaCraft te da control total sobre lo que los jugadores pueden craftear, cuánto cuesta, qué requisitos deben cumplir y qué recompensas reciben.
+
+### Características principales
 
 | Característica | Descripción |
 |---|---|
 | **GUI en el juego** | Crea y edita recetas con comandos como `/vc gui` y `/vc crear` sin salir del servidor. |
-| **Archivos YAML** | Todas las recetas se guardan en `crafts/*.yml` para editar fácilmente fuera del juego. |
-| **Varios tipos de receta** | Soporta shaped, shapeless, furnace, smoker, blast furnace, campfire, stonecutter, smithing, smithing trim, grindstone, brewing y crafter. |
+| **Archivos YAML** | Todas las recetas se guardan en `crafts/*.yml` para editarlas fácilmente fuera del juego. |
+| **Varios tipos de receta** | Shaped, shapeless, furnace, smoker, blast furnace, campfire, stonecutter, smithing, smithing trim, grindstone, brewing y crafter (1.21+). |
 | **Requisitos personalizables** | Dinero, nivel, ítems, permisos o misiones pueden exigirse para usar una receta. |
 | **Coste opcional** | Modo `charge` para cobrar dinero al completar un craft (requiere Vault). |
 | **Límites y stock** | Límites diarios por jugador y stock global del servidor. |
 | **Restricciones por mundo** | Permite o bloquea crafts en mundos específicos. |
 | **Sistema de misiones** | Misiones automáticas con seguimiento de progreso, HUD y recompensas. |
-| **Estadísticas** | Registro de cuántas veces se ha usado cada receta y ranking de jugadores. |
+| **Estadísticas** | Contador de cuántas veces se ha usado cada receta y ranking de jugadores. |
 | **Deshacer (undo)** | Sistema para revertir crafts dentro de un tiempo configurable. |
 | **Sonidos y partículas** | Efectos visuales y de sonido al completar un craft. |
-| **Multi-versión** | Builds separados para Paper 1.20.6, 1.21.1, 1.21.4, 1.21.10, 1.21.11, 26.2, 26.3 y 26.4. |
+| **Multidioma** | Inglés y español vía `config.yml` (`lang: en` o `lang: es`). |
+| **Multi-versión** | Builds para Paper 1.20.6, 1.21.1, 1.21.4, 1.21.10, 1.21.11, 26.2, 26.3 y 26.4. |
 
----
+### Idiomas soportados
 
-## Tipos de receta soportados
+ValhalaCraft incluye dos archivos de idioma dentro de `plugins/ValhalaCraft/messages/`:
 
-- Shaped
-- Shapeless
-- Furnace
-- Smoker
-- Blast Furnace
-- Campfire
-- Stonecutter
-- Smithing
-- Smithing Trim
-- Grindstone
-- Brewing
-- Crafter (bloque de crafteo automático, Minecraft 1.21+)
+- `messages_en.yml` — mensajes en inglés
+- `messages_es.yml` — mensajes en español
 
----
+Para cambiar el idioma, edita `config.yml`:
 
-## Requisitos y costes por craft
-
-Cada archivo de craft puede definir:
-
-- **Dinero**: cantidad requerida y opcionalmente cobrada al completar.
-- **Nivel**: nivel mínimo de experiencia del jugador.
-- **Ítems**: ítems específicos que el jugador debe tener en el inventario.
-- **Permisos**: permisos que el jugador debe poseer.
-- **Misiones**: progreso requerido en una misión de ValhalaCraft.
-
----
-
-## Sistema de misiones
-
-- Más de 55 tipos de acción rastreables (minar, colocar, matar, pescar, criar, comerciar, craftear, etc.).
-- Misiones de tiempo de juego (playtime).
-- Barra de HUD configurable que muestra el progreso en pantalla.
-- Recompensas y anuncios opcionales.
-- Guardado automático de progreso.
-
----
-
-## Economía
-
-Integración con **Vault** y plugins de economía como EssentialsX.
-
-- Opción global de economía activada/desactivada.
-- Modo `charge` por craft para cobrar al jugador al completar.
-- Los requisitos de dinero nunca se consumen, solo se comprueban (excepto en modo charge).
-
----
-
-## Estadísticas y HUD
-
-- Contador de usos por receta.
-- Ranking de jugadores por crafts realizados.
-- Datos persistentes.
-- HUD de misiones configurable en posición, tamaño y frecuencia de actualización.
-
----
-
-## Compatibilidad con ítems personalizados
-
-ValhalaCraft funciona solo con ítems de vanilla Minecraft, pero soporta opcionalmente plugins de ítems personalizados mediante reflexión:
-
-- **ItemsAdder**
-- **CraftEngine**
-- **Oraxen**
-- **Nexo**
-
-Si ninguno está instalado, el plugin funciona normalmente sin afectar al rendimiento.
-
----
-
-## PlaceholderAPI
-
-Si tienes PlaceholderAPI instalado, ValhalaCraft registra placeholders como:
-
-```
-%valhalacraft_crafts_creados%
-%valhalacraft_mision_progreso%
-%valhalacraft_estadisticas%
+```yaml
+lang: es   # o "en"
 ```
 
-Úsalos en chats, tablas de puntuación, hologramas o menús de otros plugins.
+Luego coloca el archivo correspondiente en la carpeta `plugins/ValhalaCraft/messages/` de tu servidor:
+- `messages/messages_en.yml` para inglés
+- `messages/messages_es.yml` para español
 
----
+El plugin copiará los archivos predeterminados desde el jar al iniciar por primera vez si no existen.
 
-## Versiones soportadas
-
-Cada versión de Paper requiere su propio `.jar` compilado contra su API. **No mezcles jars de versiones diferentes en el mismo servidor.**
-
-| Servidor Paper | Archivo JAR | Java Release |
-|---|---|---|
-| 1.20.6 | `ValhalaCraft-1.1.1-paper-1.20.6.jar` | 21 |
-| 1.21.1 | `ValhalaCraft-1.1.1-paper-1.21.1.jar` | 21 |
-| 1.21.4 | `ValhalaCraft-1.1.1-paper-1.21.4.jar` | 21 |
-| 1.21.10 | `ValhalaCraft-1.1.1-paper-1.21.10.jar` | 21 |
-| 1.21.11 | `ValhalaCraft-1.1.1-paper-1.21.11.jar` | 21 |
-| 26.2 | `ValhalaCraft-1.1.1-paper-26.2.jar` | 25 |
-| 26.3 | `ValhalaCraft-1.1.1-paper-26.3.jar` | 25 |
-| 26.4 | `ValhalaCraft-1.1.1-paper-26.4.jar` | 25 |
-
-Todos los jars están disponibles en la carpeta `ValhalaCraftJars/` del proyecto.
-
----
-
-## Instalación
-
-1. Descarga el `.jar` correspondiente a la versión de Paper de tu servidor desde la carpeta `ValhalaCraftJars/`.
-2. Colócalo en la carpeta `plugins/` de tu servidor.
-3. Reinicia el servidor (o usa `/reload` si tu versión de Paper lo soporta).
-4. Se generará automáticamente la carpeta `plugins/ValhalaCraft/` con los archivos de configuración por defecto.
-5. Edita `config.yml`, `crafts/`, `messages.yml`, etc., según tus necesidades y usa `/vc recargar` para aplicar cambios sin reiniciar.
-
----
-
-## Comandos
+### Comandos
 
 | Comando | Alias | Descripción |
 |---|---|---|
 | `/valhallacraft` | `/vc`, `/craft` | Muestra el menú principal de comandos |
 | `/vc gui <nombre>` | — | Abre la GUI de un craft específico |
-| `/vc crear` | — | Crea un nuevo craft personalizado |
-| `/vc ver` | — | Ver detalles de un craft |
+| `/vc crear` / `/vc create` | — | Crea un nuevo craft personalizado |
+| `/vc ver` / `/vc view` | — | Ver detalles de un craft |
 | `/vc menu` | — | Abre el menú de crafts |
-| `/vc recargar` | — | Recarga configuración y crafts sin reiniciar |
+| `/vc recargar` / `/vc reload` | — | Recarga configuración y crafts sin reiniciar |
 
----
+### Requisitos
 
-## Permisos
+- **Software del servidor:** PaperMC
+- **Versiones soportadas:** Paper 1.20.6, 1.21.1, 1.21.4, 1.21.10, 1.21.11, 26.2, 26.3, 26.4
+- **Java:** Java 21 (para 1.20.x y 1.21.x) o Java 25 (para 26.x)
+- **Opcional:** Vault + plugin de economía (para funciones de dinero), PlaceholderAPI (para placeholders), ItemsAdder/CraftEngine/Oraxen/Nexo (para ítems personalizados)
 
-| Permiso | Por defecto | Descripción |
-|---|---|---|
-| `valhallacraft.admin` | op | Acceso total al plugin (incluye todos los hijos) |
-| `valhallacraft.use` | op | Ver crafts, abrir menú y buscar |
-| `valhallacraft.create` | op | Crear, editar, renombrar y duplicar crafts |
-| `valhallacraft.delete` | op | Eliminar y deshacer crafts |
-| `valhallacraft.give` | op | Entregar resultado de un craft |
-| `valhallacraft.missions` | op | Gestionar misiones de crafts |
+### Descargas
 
----
+La versión **26.2** está instalada directamente en el servidor Survival (`plugins/ValhalaCraft-1.2.0.jar`).
 
-## Configuración
+Todas las demás versiones (**1.20.6, 1.21.1, 1.21.4, 1.21.10, 1.21.11, 26.3, 26.4**) están disponibles como **Releases de GitHub** en:
+https://github.com/zPaulinho/ValhalaCraft/releases
 
-Los archivos principales se encuentran en `plugins/ValhalaCraft/`:
+Cada release incluye el archivo `.jar` para esa versión específica de Paper. Descarga el que coincida con la versión de Paper de tu servidor.
 
-- `config.yml` — Configuración general (economía, requisitos, misiones, GUI, prefijo, etc.).
-- `crafts/` — Carpeta con los archivos YAML de cada craft personalizado.
-- `messages.yml` — Textos y mensajes del plugin.
-- `enchants.yml` — Encantamientos personalizados.
-- `effects.yml` — Sonidos y partículas.
-- `missions.yml` — Definición de misiones.
-
-Usa `/vc recargar` tras editar cualquier archivo para aplicar los cambios al vuelo.
-
----
-
-## Construir desde el código fuente
-
-El proyecto usa Gradle. Puedes compilar tu propio `.jar` para una versión específica de Paper:
-
-```bash
-# Para Paper 1.20.6 (Java 21)
-./gradlew clean build -PpaperVersion=1.20.6-R0.1-SNAPSHOT -PapiVersion=1.20 -PjavaRelease=21
-
-# Para Paper 26.2 (Java 25)
-./gradlew clean build -PpaperVersion=26.2.build.58-alpha -PapiVersion=26 -PjavaRelease=25
-
-# Para Paper 26.3 (Java 25)
-./gradlew clean build -PpaperVersion=26.3.build.278-stable -PapiVersion=26 -PjavaRelease=25
-
-# Para Paper 26.4 (Java 25)
-./gradlew clean build -PpaperVersion=26.4-rc-1.build.21-alpha -PapiVersion=26 -PjavaRelease=25
-```
-
-El `.jar` resultante aparecerá en `build/libs/`.
-
----
-
-## Autor
+### Autor
 
 **zPaulinho**
 

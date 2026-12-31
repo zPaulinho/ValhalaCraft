@@ -94,6 +94,16 @@ undo-minutes: 5
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
+# IDIOMA / LANGUAGE (es o en)
+# ---------------------------------------------------------------------------
+# Idioma de los mensajes del plugin.
+# Los archivos de mensajes están en plugins/ValhalaCraft/messages/
+#   messages_es.yml  → español
+#   messages_en.yml  → inglés
+# ---------------------------------------------------------------------------
+lang: es
+
+# ---------------------------------------------------------------------------
 # PREFIJO (se usa también en messages.yml, aquí se sobreecribe si se quiere)
 # ---------------------------------------------------------------------------
 prefix: "<b><color:#00FF30>ValhalaCraft</color></b> <dark_gray>»</dark_gray> "

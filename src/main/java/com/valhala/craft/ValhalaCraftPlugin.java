@@ -14,6 +14,7 @@ import com.valhala.craft.manager.CraftStats;
 import com.valhala.craft.manager.MissionHud;
 import com.valhala.craft.manager.MissionManager;
 import com.valhala.craft.manager.CraftManager;
+import com.valhala.craft.util.Messages;
 import com.valhala.craft.util.Text;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
@@ -55,7 +56,10 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
     public void onEnable() {
         instance = this;
         saveDefaultConfig();
+        Messages.init(this);
         saveResource("crafts/ejemplo.yml", false);
+        saveResource("messages/messages_es.yml", false);
+        saveResource("messages/messages_en.yml", false);
 
         craftManager = new CraftManager(this);
         stats = new CraftStats(this);

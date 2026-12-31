@@ -207,15 +207,6 @@ gui:
     info-color: "&f"
 
 # ---------------------------------------------------------------------------
-# INTEGRACIÓN VALHALALOGIN (login)
-# ---------------------------------------------------------------------------
-# Requiere que los jugadores hayan iniciado sesión en ValhalaLogin antes de
-# poder usar ValhalaCraft. Solo aplica si ValhalaLogin está instalado en el servidor.
-# ---------------------------------------------------------------------------
-login:
-  require-login: true
-
-# ---------------------------------------------------------------------------
 # INTEGRACIÓN VALHALAHUB (hub)
 # ---------------------------------------------------------------------------
 # Integración con ValhalaHub para brújula y gamemode.

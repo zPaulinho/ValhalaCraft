@@ -5,7 +5,6 @@ import com.valhala.craft.command.CraftCommand;
 import com.valhala.craft.integration.CurrencyManager;
 import com.valhala.craft.integration.EconomyHook;
 import com.valhala.craft.integration.ValhalaCraftExpansion;
-import com.valhala.craft.integration.login.ValhalaLoginIntegration;
 import com.valhala.craft.integration.hub.ValhalaHubIntegration;
 import com.valhala.craft.integration.network.ValhalaNetworkIntegration;
 import com.valhala.craft.integration.pack.ValhalaPackIntegration;
@@ -32,7 +31,6 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * Clase principal del plugin ValhalaCraft.
@@ -71,16 +69,12 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
     private StatsLeaderboard statsLeaderboard;
 
     /** Integraciones con otros plugins Valhala. */
-    private ValhalaLoginIntegration loginIntegration;
     private ValhalaHubIntegration hubIntegration;
     private ValhalaNetworkIntegration networkIntegration;
     private ValhalaPackIntegration packIntegration;
 
     /** Caché de recetas para rendimiento: clave = NamespacedKey, valor = CraftRecipe. */
     private final Map<String, CraftRecipe> recipeCache = new HashMap<>();
-
-    /** Jugadores que no han hecho login (si ValhalaLogin está activo). */
-    private final Map<UUID, Boolean> loggedInPlayers = new HashMap<>();
 
     @Override
     public void onEnable() {
@@ -96,12 +90,10 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
         statsLeaderboard = new StatsLeaderboard(this);
 
         // --- Integraciones con otros plugins Valhala ---
-        loginIntegration = new ValhalaLoginIntegration(this);
         hubIntegration = new ValhalaHubIntegration(this);
         networkIntegration = new ValhalaNetworkIntegration(this);
         packIntegration = new ValhalaPackIntegration(this);
 
-        loginIntegration.enable();
         hubIntegration.enable();
         networkIntegration.enable();
         packIntegration.enable();
@@ -163,9 +155,7 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
                 return;
             }
             for (var player : getServer().getOnlinePlayers()) {
-                if (isPlayerLoggedIn(player)) {
-                    missions.track(player, "playtime", "", 1);
-                }
+                missions.track(player, "playtime", "", 1);
             }
         }, seconds * 20L, seconds * 20L);
 
@@ -177,9 +167,7 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
                     return;
                 }
                 for (var player : getServer().getOnlinePlayers()) {
-                    if (isPlayerLoggedIn(player)) {
-                        missionHud.update(player, true);
-                    }
+                    missionHud.update(player, true);
                 }
             }, 20L, ticks);
         }
@@ -234,30 +222,11 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
             placeholderExpansion = null;
         }
         // Deshabilitar integraciones
-        if (loginIntegration != null) loginIntegration.disable();
         if (hubIntegration != null) hubIntegration.disable();
         if (networkIntegration != null) networkIntegration.disable();
         if (packIntegration != null) packIntegration.disable();
         getComponentLogger().info(brand().append(Text.deserialize(
                 " <dark_gray>»</dark_gray> <gray>deshabilitado.</gray>")));
-    }
-
-    /** Verifica si un jugador ha hecho login (requerido si ValhalaLogin está activo). */
-    public boolean isPlayerLoggedIn(org.bukkit.entity.Player player) {
-        if (loginIntegration != null && loginIntegration.isLoginRequired()) {
-            return loggedInPlayers.getOrDefault(player.getUniqueId(), false);
-        }
-        return true;
-    }
-
-    /** Establece el estado de login de un jugador. */
-    public void setPlayerLoggedIn(org.bukkit.entity.Player player, boolean loggedIn) {
-        loggedInPlayers.put(player.getUniqueId(), loggedIn);
-    }
-
-    /** Elimina el estado de login de un jugador (desconexión). */
-    public void removePlayerLogin(org.bukkit.entity.Player player) {
-        loggedInPlayers.remove(player.getUniqueId());
     }
 
     /** Añade una receta al caché para acceso rápido. */
@@ -314,9 +283,6 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
                         + "<white>/vc recargar</white>")));
         console.info(brand().append(Text.deserialize(
                 " <dark_gray>»</dark_gray> <gray>Integraciones:</gray> "
-                        + "<white>Login:</gray><"
-                        + (loginIntegration != null && loginIntegration.isEnabled()
-                                ? "green>sí</green>" : "red>no</red>") + "> "
                         + "<gray>Hub:</gray><"
                         + (hubIntegration != null && hubIntegration.isEnabled()
                                 ? "green>sí</green>" : "red>no</red>") + "> "
@@ -393,11 +359,6 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
     /** Tablas de clasificación globales de crafteo. */
     public StatsLeaderboard getStatsLeaderboard() {
         return statsLeaderboard;
-    }
-
-    /** Integración con ValhalaLogin. */
-    public ValhalaLoginIntegration getLoginIntegration() {
-        return loginIntegration;
     }
 
     /** Integración con ValhalaHub. */

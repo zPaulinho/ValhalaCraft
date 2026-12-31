@@ -82,7 +82,7 @@ public class CraftGUI {
         this.theme = plugin.guiTheme();
 
         this.inventory = Bukkit.createInventory(null, SIZE,
-                Text.deserialize("<b><color:#00FF30>Craft</color></b> <dark_gray>·</dark_gray> <white>"
+                Text.deserialize("<gradient:#202FFA:#2049FA>Craft</gradient> <dark_gray>·</dark_gray> <white>"
                         + craftId + "</white>"));
 
         CraftManager manager = plugin.getCraftManager();

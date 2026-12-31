@@ -2,8 +2,13 @@ package com.valhala.craft;
 
 import com.valhala.craft.compat.VersionCompat;
 import com.valhala.craft.command.CraftCommand;
+import com.valhala.craft.integration.CurrencyManager;
 import com.valhala.craft.integration.EconomyHook;
 import com.valhala.craft.integration.ValhalaCraftExpansion;
+import com.valhala.craft.integration.login.ValhalaLoginIntegration;
+import com.valhala.craft.integration.hub.ValhalaHubIntegration;
+import com.valhala.craft.integration.network.ValhalaNetworkIntegration;
+import com.valhala.craft.integration.pack.ValhalaPackIntegration;
 import com.valhala.craft.listener.CraftListener;
 import com.valhala.craft.listener.CraftUseListener;
 import com.valhala.craft.listener.MissionListener;
@@ -14,8 +19,8 @@ import com.valhala.craft.manager.CraftStats;
 import com.valhala.craft.manager.MissionHud;
 import com.valhala.craft.manager.MissionManager;
 import com.valhala.craft.manager.CraftManager;
-import com.valhala.craft.integration.CurrencyManager;
 import com.valhala.craft.manager.StatsLeaderboard;
+import com.valhala.craft.model.CraftRecipe;
 import com.valhala.craft.util.GuiTheme;
 import com.valhala.craft.util.Messages;
 import com.valhala.craft.util.Text;
@@ -25,21 +30,27 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 /**
  * Clase principal del plugin ValhalaCraft.
  *
- * <p>Sistema de crafteos personalizados para Paper 1.21.11. Los crafts se crean
- * desde una GUI en el juego o editando archivos {@code .yml} dentro de la
- * carpeta {@code crafts/}.</p>
+ * <p>Sistema de crafteos personalizados para Paper 26.3.
+ * Los crafts se crean desde una GUI en el juego o editando archivos {@code .yml}
+ * dentro de la carpeta {@code crafts/}. Cada servidor tiene sus propios crafts
+ * (no se comparten entre servidores de la red).</p>
  */
 public final class ValhalaCraftPlugin extends JavaPlugin {
 
-    /** Nombre del plugin en el formato MiniMessage elegido (#00FF30). */
+    /** Nombre del plugin con gradiente (estilo ValhalaHub). */
     public static final String PLUGIN_PREFIX =
-            "<b><color:#00FF30>ValhalaCraft</color></b>";
+            "<gradient:#202FFA:#2049FA>ValhalaCraft</gradient>";
 
-    /** Igual que {@link #PLUGIN_PREFIX}; se mantiene por compatibilidad. */
-    public static final String PLUGIN_PREFIX_BOLD = PLUGIN_PREFIX;
+    /** Variante en negrita, solo para textos importantes (banner de inicio). */
+    public static final String PLUGIN_PREFIX_BOLD =
+            "<gradient:#202FFA:#2049FA><bold>ValhalaCraft</bold></gradient>";
 
     private static ValhalaCraftPlugin instance;
     private final MiniMessage mini = MiniMessage.miniMessage();
@@ -53,10 +64,23 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
     private BukkitTask playtimeTask;
     private BukkitTask hudTask;
     private BukkitTask autosaveTask;
+    private BukkitTask asyncSaveTask;
     private ValhalaCraftExpansion placeholderExpansion;
     private GuiTheme guiTheme;
     private CurrencyManager currencyManager;
     private StatsLeaderboard statsLeaderboard;
+
+    /** Integraciones con otros plugins Valhala. */
+    private ValhalaLoginIntegration loginIntegration;
+    private ValhalaHubIntegration hubIntegration;
+    private ValhalaNetworkIntegration networkIntegration;
+    private ValhalaPackIntegration packIntegration;
+
+    /** Caché de recetas para rendimiento: clave = NamespacedKey, valor = CraftRecipe. */
+    private final Map<String, CraftRecipe> recipeCache = new HashMap<>();
+
+    /** Jugadores que no han hecho login (si ValhalaLogin está activo). */
+    private final Map<UUID, Boolean> loggedInPlayers = new HashMap<>();
 
     @Override
     public void onEnable() {
@@ -70,6 +94,17 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
         guiTheme = GuiTheme.load(this);
         currencyManager = CurrencyManager.load(this);
         statsLeaderboard = new StatsLeaderboard(this);
+
+        // --- Integraciones con otros plugins Valhala ---
+        loginIntegration = new ValhalaLoginIntegration(this);
+        hubIntegration = new ValhalaHubIntegration(this);
+        networkIntegration = new ValhalaNetworkIntegration(this);
+        packIntegration = new ValhalaPackIntegration(this);
+
+        loginIntegration.enable();
+        hubIntegration.enable();
+        networkIntegration.enable();
+        packIntegration.enable();
 
         craftManager = new CraftManager(this);
         stats = new CraftStats(this);
@@ -97,8 +132,24 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
         }
 
         startMissionTasks();
+        startAsyncSaveTask();
         registerPlaceholders();
         printStartupBanner();
+    }
+
+    /** Tarea de guardado asíncrono para no bloquear el hilo principal del servidor. */
+    private void startAsyncSaveTask() {
+        asyncSaveTask = getServer().getScheduler().runTaskTimerAsynchronously(this, () -> {
+            if (stats != null && stats.isDirty()) {
+                stats.save();
+            }
+            if (missions != null && missions.isDirty()) {
+                missions.save();
+            }
+            if (cooldowns != null) {
+                cooldowns.save();
+            }
+        }, 600L, 600L); // cada 30 segundos
     }
 
     /** Tareas de misiones: minutos jugados y refresco de la barra del HUD. */
@@ -112,7 +163,9 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
                 return;
             }
             for (var player : getServer().getOnlinePlayers()) {
-                missions.track(player, "playtime", "", 1);
+                if (isPlayerLoggedIn(player)) {
+                    missions.track(player, "playtime", "", 1);
+                }
             }
         }, seconds * 20L, seconds * 20L);
 
@@ -124,7 +177,9 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
                     return;
                 }
                 for (var player : getServer().getOnlinePlayers()) {
-                    missionHud.update(player, true);
+                    if (isPlayerLoggedIn(player)) {
+                        missionHud.update(player, true);
+                    }
                 }
             }, 20L, ticks);
         }
@@ -152,6 +207,10 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
             autosaveTask.cancel();
             autosaveTask = null;
         }
+        if (asyncSaveTask != null) {
+            asyncSaveTask.cancel();
+            asyncSaveTask = null;
+        }
         if (cooldowns != null) {
             cooldowns.save();
         }
@@ -174,8 +233,51 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
             }
             placeholderExpansion = null;
         }
+        // Deshabilitar integraciones
+        if (loginIntegration != null) loginIntegration.disable();
+        if (hubIntegration != null) hubIntegration.disable();
+        if (networkIntegration != null) networkIntegration.disable();
+        if (packIntegration != null) packIntegration.disable();
         getComponentLogger().info(brand().append(Text.deserialize(
                 " <dark_gray>»</dark_gray> <gray>deshabilitado.</gray>")));
+    }
+
+    /** Verifica si un jugador ha hecho login (requerido si ValhalaLogin está activo). */
+    public boolean isPlayerLoggedIn(org.bukkit.entity.Player player) {
+        if (loginIntegration != null && loginIntegration.isLoginRequired()) {
+            return loggedInPlayers.getOrDefault(player.getUniqueId(), false);
+        }
+        return true;
+    }
+
+    /** Establece el estado de login de un jugador. */
+    public void setPlayerLoggedIn(org.bukkit.entity.Player player, boolean loggedIn) {
+        loggedInPlayers.put(player.getUniqueId(), loggedIn);
+    }
+
+    /** Elimina el estado de login de un jugador (desconexión). */
+    public void removePlayerLogin(org.bukkit.entity.Player player) {
+        loggedInPlayers.remove(player.getUniqueId());
+    }
+
+    /** Añade una receta al caché para acceso rápido. */
+    public void cacheRecipe(String id, CraftRecipe recipe) {
+        recipeCache.put(id, recipe);
+    }
+
+    /** Obtiene una receta del caché. */
+    public CraftRecipe getCachedRecipe(String id) {
+        return recipeCache.get(id);
+    }
+
+    /** Elimina una receta del caché. */
+    public void removeCachedRecipe(String id) {
+        recipeCache.remove(id);
+    }
+
+    /** Limpia todo el caché de recetas. */
+    public void clearRecipeCache() {
+        recipeCache.clear();
     }
 
     /** Banner de inicio con el mismo estilo que ValhalaHub y ValhalaLogin. */
@@ -210,6 +312,20 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
                         + "<white>/vc ver</white> <dark_gray>·</dark_gray> "
                         + "<white>/vc menu</white> <dark_gray>·</dark_gray> "
                         + "<white>/vc recargar</white>")));
+        console.info(brand().append(Text.deserialize(
+                " <dark_gray>»</dark_gray> <gray>Integraciones:</gray> "
+                        + "<white>Login:</gray><"
+                        + (loginIntegration != null && loginIntegration.isEnabled()
+                                ? "green>sí</green>" : "red>no</red>") + "> "
+                        + "<gray>Hub:</gray><"
+                        + (hubIntegration != null && hubIntegration.isEnabled()
+                                ? "green>sí</green>" : "red>no</red>") + "> "
+                        + "<gray>Network:</gray><"
+                        + (networkIntegration != null && networkIntegration.isEnabled()
+                                ? "green>sí</green>" : "red>no</red>") + "> "
+                        + "<gray>Pack:</gray><"
+                        + (packIntegration != null && packIntegration.isEnabled()
+                                ? "green>sí</green>" : "red>no</red>") + ">")));
         console.info(Component.empty());
     }
 
@@ -279,6 +395,26 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
         return statsLeaderboard;
     }
 
+    /** Integración con ValhalaLogin. */
+    public ValhalaLoginIntegration getLoginIntegration() {
+        return loginIntegration;
+    }
+
+    /** Integración con ValhalaHub. */
+    public ValhalaHubIntegration getHubIntegration() {
+        return hubIntegration;
+    }
+
+    /** Integración con ValhalaNetwork. */
+    public ValhalaNetworkIntegration getNetworkIntegration() {
+        return networkIntegration;
+    }
+
+    /** Integración con ValhalaPack. */
+    public ValhalaPackIntegration getPackIntegration() {
+        return packIntegration;
+    }
+
     /** Componente con el nombre del plugin en el color del plugin. */
     public Component brand() {
         return Text.deserialize(PLUGIN_PREFIX);
@@ -292,7 +428,7 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
     /** Componente del prefijo configurado. */
     public Component prefix() {
         String raw = getConfig().getString("prefix",
-                "<b><color:#00FF30>ValhalaCraft</color></b> <dark_gray>»</dark_gray> ");
+                "<gradient:#202FFA:#2049FA>ValhalaCraft</gradient> <dark_gray>»</dark_gray> ");
         return Text.deserialize(raw);
     }
 

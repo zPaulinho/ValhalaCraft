@@ -3,6 +3,8 @@ package com.valhala.craft.listener;
 import com.valhala.craft.ValhalaCraftPlugin;
 import com.valhala.craft.integration.CurrencyManager;
 import com.valhala.craft.integration.EconomyHook;
+import com.valhala.craft.integration.login.ValhalaLoginIntegration;
+import com.valhala.craft.integration.pack.ValhalaPackIntegration;
 import com.valhala.craft.integration.RequirementChecker;
 import com.valhala.craft.manager.CraftStats;
 import com.valhala.craft.model.CraftRecipe;
@@ -63,6 +65,22 @@ public class CraftUseListener implements Listener {
         if (craft == null) {
             return;
         }
+
+        // Verificar login (si ValhalaLogin está activo y requiere autenticación)
+        if (!plugin.getLoginIntegration().canCraft(player)) {
+            event.getInventory().setResult(null);
+            notifyOnce(player, id, "<red>Debes iniciar sesión para craftear.</red>");
+            return;
+        }
+
+        // Verificar resource pack (si ValhalaPack está activo y requiere pack)
+        if (!plugin.getPackIntegration().hasResourcePack(player)) {
+            event.getInventory().setResult(null);
+            plugin.getPackIntegration().notifyMissingPack(player);
+            notifyOnce(player, id, "<red>Se requiere un resource pack para ver este ítem.</red>");
+            return;
+        }
+
         RequirementChecker.Result check = RequirementChecker.check(plugin, player, craft);
         ItemStack result = event.getInventory().getResult();
         if (result == null || result.getType().isAir()) {
@@ -86,6 +104,21 @@ public class CraftUseListener implements Listener {
         }
         CraftRecipe craft = plugin.getCraftManager().getCraft(id);
         if (craft == null) {
+            return;
+        }
+
+        // Verificar login (si ValhalaLogin está activo y requiere autenticación)
+        if (!plugin.getLoginIntegration().canCraft(player)) {
+            event.setCancelled(true);
+            notifyOnce(player, id, "<red>Debes iniciar sesión para craftear.</red>");
+            return;
+        }
+
+        // Verificar resource pack (si ValhalaPack está activo y requiere pack)
+        if (!plugin.getPackIntegration().hasResourcePack(player)) {
+            event.setCancelled(true);
+            plugin.getPackIntegration().notifyMissingPack(player);
+            notifyOnce(player, id, "<red>Se requiere un resource pack para craftear este ítem.</red>");
             return;
         }
 
@@ -142,6 +175,9 @@ public class CraftUseListener implements Listener {
         plugin.getCooldowns().mark(player, craft);
         recordStat(player, craft, amount);
         playEffects(player, craft);
+
+        // Notificar a la red de stats del craft completado (crafts locales, no compartidos entre servidores)
+        plugin.getNetworkIntegration().notifyCraftCompleted(player, id);
     }
 
     // --- Forja (transformación) ---
@@ -155,6 +191,22 @@ public class CraftUseListener implements Listener {
         if (craft == null) {
             return;
         }
+
+        // Verificar login (si ValhalaLogin está activo y requiere autenticación)
+        if (!plugin.getLoginIntegration().canCraft(player)) {
+            event.setResult(null);
+            notifyOnce(player, craft.getId(), "<red>Debes iniciar sesión para craftear.</red>");
+            return;
+        }
+
+        // Verificar resource pack (si ValhalaPack está activo y requiere pack)
+        if (!plugin.getPackIntegration().hasResourcePack(player)) {
+            event.setResult(null);
+            plugin.getPackIntegration().notifyMissingPack(player);
+            notifyOnce(player, craft.getId(), "<red>Se requiere un resource pack para craftear este ítem.</red>");
+            return;
+        }
+
         RequirementChecker.Result check = RequirementChecker.check(plugin, player, craft);
         if (check.failed()) {
             event.setResult(null);
@@ -169,6 +221,21 @@ public class CraftUseListener implements Listener {
         }
         CraftRecipe craft = smithingCraft(event.getInventory().getRecipe());
         if (craft == null) {
+            return;
+        }
+
+        // Verificar login (si ValhalaLogin está activo y requiere autenticación)
+        if (!plugin.getLoginIntegration().canCraft(player)) {
+            event.setCancelled(true);
+            notifyOnce(player, craft.getId(), "<red>Debes iniciar sesión para craftear.</red>");
+            return;
+        }
+
+        // Verificar resource pack (si ValhalaPack está activo y requiere pack)
+        if (!plugin.getPackIntegration().hasResourcePack(player)) {
+            event.setCancelled(true);
+            plugin.getPackIntegration().notifyMissingPack(player);
+            notifyOnce(player, craft.getId(), "<red>Se requiere un resource pack para craftear este ítem.</red>");
             return;
         }
 
@@ -219,6 +286,9 @@ public class CraftUseListener implements Listener {
         plugin.getCooldowns().mark(player, craft);
         recordStat(player, craft, 1);
         playEffects(player, craft);
+
+        // Notificar a la red de stats del craft completado (crafts locales, no compartidos entre servidores)
+        plugin.getNetworkIntegration().notifyCraftCompleted(player, craft.getId());
     }
 
     private CraftRecipe smithingCraft(Recipe recipe) {

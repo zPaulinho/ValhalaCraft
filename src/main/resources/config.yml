@@ -126,7 +126,8 @@ lang: es
 # ---------------------------------------------------------------------------
 # PREFIJO (se usa también en messages.yml, aquí se sobreecribe si se quiere)
 # ---------------------------------------------------------------------------
-prefix: "<b><color:#00FF30>ValhalaCraft</color></b> <dark_gray>»</dark_gray> "
+# Gradiente al estilo de ValhalaHub: <gradient:#202FFA:#2049FA>
+prefix: "<gradient:#202FFA:#2049FA>ValhalaCraft</gradient> <dark_gray>»</dark_gray> "
 
 # ---------------------------------------------------------------------------
 # PLUGINS EXTERNOS Y MENÚS (compatibilidad)
@@ -204,3 +205,45 @@ gui:
     error-color: "&c"
     success-color: "&a"
     info-color: "&f"
+
+# ---------------------------------------------------------------------------
+# INTEGRACIÓN VALHALALOGIN (login)
+# ---------------------------------------------------------------------------
+# Requiere que los jugadores hayan iniciado sesión en ValhalaLogin antes de
+# poder usar ValhalaCraft. Solo aplica si ValhalaLogin está instalado en el servidor.
+# ---------------------------------------------------------------------------
+login:
+  require-login: true
+
+# ---------------------------------------------------------------------------
+# INTEGRACIÓN VALHALAHUB (hub)
+# ---------------------------------------------------------------------------
+# Integración con ValhalaHub para brújula y gamemode.
+# ---------------------------------------------------------------------------
+hub:
+  # Si es true, la brújula del hub abre el menú de ValhalaCraft (/vc menu).
+  compass-opens-craft-menu: false
+  # Si es true, recuerda el gamemode del jugador al abrir/cerrar GUIs de crafts.
+  remember-gamemode: true
+
+# ---------------------------------------------------------------------------
+# INTEGRACIÓN VALHALANETWORK (network)
+# ---------------------------------------------------------------------------
+# Comparte estadísticas de crafts entre servidores de la red a través del
+# canal de plugin valhala:network. Los crafts en sí NO se comparten: cada
+# servidor tiene sus propios crafts locales.
+# ---------------------------------------------------------------------------
+network:
+  enabled: false
+  # Canal de plugin usado para compartir stats (no modificar).
+  channel: valhala:network
+
+# ---------------------------------------------------------------------------
+# INTEGRACIÓN VALHALAPACK (pack)
+# ---------------------------------------------------------------------------
+# Verifica si los jugadores tienen el resource pack necesario para ver
+# ítems personalizados en los crafts.
+# ---------------------------------------------------------------------------
+pack:
+  # Si es true, requiere que el jugador tenga el resource pack instalado.
+  require-resource-pack: false

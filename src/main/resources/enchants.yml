@@ -1,0 +1,245 @@
+# Encantamientos personalizados de ValhalaCraft
+# ===============================================================
+# Cada encantamiento guarda su nivel dentro del propio ítem (PDC), por lo que
+# se conserva al guardarlo en cofres, Shulker, etc. La línea de lore "✦ ..."
+# se añade automáticamente y muestra la descripción al pasar el ratón.
+#
+# Tipos de efecto implementados en el plugin:
+#   ARMA:    vampiro, fuego, rayo, veneno, escarcha, aguijón, cazador, sagrado,
+#            oscuridad, veneno_oscuro, afilado, rompe_armadura, retorno, llama_eterna
+#   ARMADURA: coraza, guardián, ancla, phoenix, profundidad
+#   HERRAMIENTA: fortuna_minera, profundidad, aguijón
+#   UTILIDAD: veloz, protector, lumínico, tranquilo
+#
+# Campos por encantamiento:
+#   name:         Nombre visible (MiniMessage)
+#   description:  Descripción mostrada en el lore al pasar el ratón
+#   max-level:    Nivel máximo (1-20)
+#   type:         WEAPON | ARMOR | TOOL | UTILITY
+#   chance:       Probabilidad base por nivel (0.0 - 1.0)
+#   duration:     Duración base en ticks
+#   amplifier:    Nivel base del efecto de poción
+#   damage-bonus: Daño extra por nivel
+#   armor-ignore: % de armadura ignorada por nivel (0.0 - 1.0)
+#   heal-amount:  Corazones curados por nivel (solo vampiro)
+
+enchantments:
+  # ---------------- ARMAS ----------------
+
+  vampiro:
+    name: "<red>Vampiro</red>"
+    description: "Al golpear con esta arma recuperas 0.5 corazones por nivel (máx. 20)."
+    max-level: 20
+    type: WEAPON
+    chance: 1.0
+    heal-amount: 1.0
+
+  fuego:
+    name: "<gold>Fuego</gold>"
+    description: "Al golpear tienes un 15% por nivel de prender fuego al objetivo durante 2 s por nivel (máx. 20)."
+    max-level: 20
+    type: WEAPON
+    chance: 0.25
+    duration: 40
+
+  rayo:
+    name: "<aqua>Rayo</aqua>"
+    description: "Al golpear tienes un 8% por nivel de invocar un rayo que añade 2 de daño por nivel (máx. 10)."
+    max-level: 10
+    type: WEAPON
+    chance: 0.15
+    damage-bonus: 2.0
+
+  veneno:
+    name: "<green>Veneno</green>"
+    description: "Al golpear tienes un 20% por nivel de envenenar al objetivo durante 3 s por nivel (máx. 20)."
+    max-level: 20
+    type: WEAPON
+    chance: 0.25
+    duration: 60
+
+  escarcha:
+    name: "<aqua>Escarcha</aqua>"
+    description: "Al golpear tienes un 25% por nivel de ralentizar al objetivo durante 2 s por nivel (máx. 10)."
+    max-level: 10
+    type: WEAPON
+    chance: 0.30
+    duration: 40
+
+  aguijon:
+    name: "<yellow>Aguijón</yellow>"
+    description: "Daño extra del 15% por nivel a artrópodos (arañas, abejas, pez de plata)."
+    max-level: 5
+    type: WEAPON
+    chance: 1.0
+    damage-bonus: 2.5
+
+  cazador:
+    name: "<red>Cazador</red>"
+    description: "Daño extra del 10% por nivel a monstruos (mobs hostiles)."
+    max-level: 5
+    type: WEAPON
+    chance: 1.0
+    damage-bonus: 1.5
+
+  sagrado:
+    name: "<white>Sagrado</white>"
+    description: "Daño extra del 20% por nivel a no-muertos (zombis, esqueletos, wither, etc.)."
+    max-level: 10
+    type: WEAPON
+    chance: 1.0
+    damage-bonus: 3.0
+
+  oscuridad:
+    name: "<dark_purple>Oscuridad</dark_purple>"
+    description: "Al golpear tienes un 20% por nivel de cegar al objetivo durante 2 s por nivel (máx. 10)."
+    max-level: 10
+    type: WEAPON
+    chance: 0.25
+    duration: 40
+
+  veneno_oscuro:
+    name: "<dark_green>Veneno Oscuro</dark_green>"
+    description: "Al golpear tienes un 18% por nivel de envenenar con fuerza durante 5 s por nivel (máx. 8)."
+    max-level: 8
+    type: WEAPON
+    chance: 0.20
+    duration: 100
+    amplifier: 1
+
+  afilado:
+    name: "<gray>Afilado</gray>"
+    description: "Añade 1.0 de daño extra por nivel (máx. 10)."
+    max-level: 10
+    type: WEAPON
+    chance: 1.0
+    damage-bonus: 1.0
+
+  rompe_armadura:
+    name: "<red>Rompe Armadura</red>"
+    description: "Ignora el 5% de la armadura del objetivo por nivel (máx. 16, tope 80%)."
+    max-level: 16
+    type: WEAPON
+    chance: 1.0
+    armor-ignore: 0.05
+
+  retorno:
+    name: "<gold>Retorno</gold>"
+    description: "Devuelve el 100% del daño recibido al atacante por nivel (máx. 4)."
+    max-level: 4
+    type: WEAPON
+    chance: 1.0
+
+  llama_eterna:
+    name: "<red>Llama Eterna</red>"
+    description: "Al golpear tienes un 30% por nivel de prender fuego al objetivo durante 5 s por nivel (máx. 6)."
+    max-level: 6
+    type: WEAPON
+    chance: 0.35
+    duration: 100
+
+  # ---------------- ARMADURA ----------------
+
+  coraza:
+    name: "<blue>Coraza</blue>"
+    description: "Cada pieza de armadura reduce el daño recibido un 4% por nivel (máx. 3 por pieza, tope 60%)."
+    max-level: 3
+    type: ARMOR
+    chance: 1.0
+
+  guardian:
+    name: "<blue>Guardián</blue>"
+    description: "Reduce el daño de explosiones un 20% por nivel de armadura con este encantamiento (máx. 4)."
+    max-level: 4
+    type: ARMOR
+    chance: 1.0
+
+  ancla:
+    name: "<gray>Ancla</gray>"
+    description: "Tienes un 15% por nivel de no ser derribado por explosiones (máx. 4)."
+    max-level: 4
+    type: ARMOR
+    chance: 0.20
+
+  phoenix:
+    name: "<red>Phoenix</red>"
+    description: "Al morir tienes un 25% por nivel de resucitar con vida media y conservar el inventario (máx. 2)."
+    max-level: 2
+    type: ARMOR
+    chance: 0.25
+
+  profundidad:
+    name: "<aqua>Profundidad</aqua>"
+    description: "Reduce el daño un 10% por nivel bajo el agua o lava, y permite respirar bajo el agua (máx. 3 por pieza)."
+    max-level: 3
+    type: ARMOR
+    chance: 1.0
+
+  # ---------------- HERRAMIENTAS ----------------
+
+  fortuna_minera:
+    name: "<yellow>Fortuna Minera</yellow>"
+    description: "Al picar minerales tienes un 15% por nivel de obtener una mena extra (máx. 5)."
+    max-level: 5
+    type: TOOL
+    chance: 0.20
+
+  # ---------------- UTILIDAD ----------------
+
+  veloz:
+    name: "<aqua>Veloz</aqua>"
+    description: "Te da velocidad I permanente mientras llevas el ítem encantado equipado o en el inventario principal (máx. 3)."
+    max-level: 3
+    type: UTILITY
+    chance: 1.0
+
+  protector:
+    name: "<blue>Protector</blue>"
+    description: "Reduce el daño recibido un 4% por nivel de armadura con este encantamiento (máx. 5)."
+    max-level: 5
+    type: UTILITY
+    chance: 1.0
+
+  lumínico:
+    name: "<yellow>Lumínico</yellow>"
+    description: "El ítem brilla en la oscuridad y emite partículas de luz alrededor del jugador (máx. 2)."
+    max-level: 2
+    type: UTILITY
+    chance: 1.0
+
+  tranquilo:
+    name: "<green>Tranquilo</green>"
+    description: "Los lobos, osos y otros mobs neutrales no se enfurecerán al atacarte (máx. 2)."
+    max-level: 2
+    type: UTILITY
+    chance: 1.0
+
+  # ---------------- HERRAMIENTAS ESPECIALES ----------------
+
+  excavador_3x3:
+    name: "<green>Excavador 3x3</green>"
+    description: "Al picar, mina un área de 3x3 alrededor del bloque (máx. 3)."
+    max-level: 3
+    type: TOOL
+    chance: 1.0
+
+  excavador_5x5:
+    name: "<green>Excavador 5x5</green>"
+    description: "Al picar, mina un área de 5x5 alrededor del bloque (máx. 2)."
+    max-level: 2
+    type: TOOL
+    chance: 1.0
+
+  pala_arena:
+    name: "<aqua>Pala Arena</aqua>"
+    description: "Solo funciona en arena, tierra, grava y bloques similares (máx. 3)."
+    max-level: 3
+    type: TOOL
+    chance: 1.0
+
+  hacha_talador:
+    name: "<green>Hacha Talador</green>"
+    description: "Al romper un árbol, tala todo el árbol conectado de un golpe (máx. 2)."
+    max-level: 2
+    type: TOOL
+    chance: 1.0

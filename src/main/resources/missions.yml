@@ -1,0 +1,1583 @@
+# Misiones de ValhalaCraft
+# ===============================================================
+# Un craft puede exigir una misión completada para desbloquearse:
+#
+#   requirements:
+#     mission: minero_novato
+#
+# El progreso se guarda en missions-data.yml y se ve con /vc misiones.
+# Mientras avanzas se muestra una mini barra ||||||| encima de la barra del
+# inventario; se activa y ajusta en config.yml (missions.hud). Cada jugador
+# puede ocultarla o mostrarla con /vc hud [on|off].
+#
+# TIPOS DISPONIBLES (acepta alias en español e inglés):
+#   mine / break / picar / romper     -> romper bloques          target: STONE
+#   place / colocar                   -> colocar bloques         target: COBBLESTONE
+#   plant / plantar                   -> plantar cultivos        target: WHEAT
+#   harvest / cosechar                -> cosechar cultivos       target: WHEAT
+#   till / arar                       -> arar tierra             target: DIRT
+#   fertilize / abonar                -> usar harina de huesos   target: ""
+#   kill / matar                      -> matar entidades         target: ZOMBIE
+#   attack / golpear                  -> golpear entidades       target: ZOMBIE
+#   hurt / recibirdano                -> recibir daño            target: ""
+#   die / morir                       -> morir                   target: ""
+#   pvp / matarjugadores              -> matar jugadores         target: ""
+#   respawn / renacer                 -> renacer tras morir      target: ""
+#   craft / craftear                  -> craftear objetos        target: DIAMOND_SWORD
+#   smelt / fundir                    -> sacar del horno         target: IRON_INGOT
+#   smith / forjar                    -> usar mesa de forja      target: ""
+#   anvil / yunque                    -> usar yunque             target: ""
+#   enchant / encantar                -> encantar objetos        target: DIAMOND_SWORD
+#   mend / repararconxp               -> reparar con XP (Mending) target: ""
+#   brew / pocion / alquimia          -> preparar pociones       target: POTION
+#   fish / pescar                     -> pescar                  target: FISH (o vacío)
+#   breed / criar                     -> criar animales          target: COW
+#   tame / domar                      -> domar animales          target: WOLF
+#   shear / esquilar                  -> esquilar animales       target: SHEEP
+#   milk / ordenar                    -> ordeñar vacas           target: COW
+#   leash / atar / correa             -> atar animales           target: WOLF
+#   trade / comerciar                 -> comerciar con aldeanos  target: EMERALD
+#   buy / comprar                     -> comprar (aldeanos o carteles Essentials) target: ""
+#   sell / vender                     -> vender (carteles Essentials) target: ""
+#   eat / comer                       -> comer                    target: GOLDEN_APPLE
+#   drink / beber                     -> beber pociones/miel/leche target: ""
+#   drop / soltar / tirar             -> soltar objetos          target: "" (cualquiera)
+#   pickup / recoger                  -> recoger objetos         target: "" (cualquiera)
+#   open / abrir / cofre              -> abrir cofres/contenedores target: CHEST
+#   break_tool / romperherramienta    -> romper herramientas     target: ""
+#   sleep / dormir                    -> dormir en cama          target: ""
+#   jump / saltar                     -> saltar                  target: ""
+#   mount / montar                    -> montar entidad          target: ""
+#   sneak / agacharse                 -> agacharse               target: ""
+#   sprint / esprintar                -> empezar a esprintar     target: ""
+#   chat / hablar                     -> enviar mensajes         target: ""
+#   join / conectar                   -> conectarse al servidor  target: ""
+#   shoot / disparar                  -> disparar arco/ballesta  target: ""
+#   launch / lanzar                   -> lanzar proyectiles      target: ""
+#   travel / moverse                  -> caminar (bloques)       target: ""
+#   swim / nadar                      -> nadar (bloques)         target: ""
+#   glide / elytra / planear          -> planear con elytra (bloques) target: ""
+#   world / mundo / dimension         -> cambiar de mundo        target: ""
+#   advancement / logro               -> conseguir logros       target: ""
+#   level / nivel                     -> subir de nivel          target: ""
+#   book / firmar libro               -> firmar libro y pluma    target: ""
+#   lectern / atril                   -> usar atril              target: ""
+#   beacon / faro                     -> cambiar efecto de faro  target: ""
+#   riptide / tridente                -> impulso del tridente    target: ""
+#   stonecut / cortapiedras           -> usar cortapiedras       target: ""
+#   playtime / jugar                  -> minutos jugados         target: ""
+#   manual                            -> solo con /vc mision dar target: ""
+#
+# Campos opcionales:
+#   icon: MATERIAL          icono en el menú
+#   category: "Minería"     categoría mostrada
+#   requires: [otra]        misiones previas obligatorias (cadenas)
+#   hidden: true            no aparece hasta completarla
+#   announce: true          aviso a todo el servidor
+#   reward-money: 500
+#   reward-xp: 2
+#   reward-items:
+#     - DIAMOND:3
+#   reward-commands:
+#     - "say %player% completó una misión"
+# ===============================================================
+
+missions:
+  # ---------------- Exploración ----------------
+  primeros_pasos:
+    name: "Primeros pasos"
+    description: "Camina 500 bloques por el mundo"
+    category: "Exploración"
+    icon: COMPASS
+    type: travel
+    amount: 500
+    reward-money: 150
+    reward-xp: 1
+
+  explorador:
+    name: "Explorador"
+    description: "Recorre 2500 bloques a pie"
+    category: "Exploración"
+    icon: MAP
+    type: travel
+    amount: 2500
+    requires: [primeros_pasos]
+    reward-money: 500
+    reward-xp: 1
+
+  jinete:
+    name: "Jinete"
+    description: "Monta cualquier caballo o criatura"
+    category: "Exploración"
+    icon: SADDLE
+    type: mount
+    amount: 1
+    reward-money: 150
+
+  # ---------------- Minería ----------------
+  minero_novato:
+    name: "Minero novato"
+    description: "Rompe 64 bloques de piedra"
+    category: "Minería"
+    icon: STONE
+    type: mine
+    target: STONE
+    amount: 64
+    reward-money: 250
+    reward-xp: 1
+
+  minero_experto:
+    name: "Minero experto"
+    description: "Rompe 64 bloques de hierro"
+    category: "Minería"
+    icon: IRON_PICKAXE
+    type: mine
+    target: IRON_ORE
+    amount: 64
+    requires: [minero_novato]
+    reward-money: 600
+    reward-xp: 2
+
+  fundidor:
+    name: "Fundidor"
+    description: "Saca 16 lingotes de hierro del horno"
+    category: "Minería"
+    icon: FURNACE
+    type: smelt
+    target: IRON_INGOT
+    amount: 16
+    reward-money: 200
+
+  # ---------------- Construcción ----------------
+  constructor:
+    name: "Constructor"
+    description: "Coloca 32 bloques de adoquín"
+    category: "Construcción"
+    icon: BRICKS
+    type: place
+    target: COBBLESTONE
+    amount: 32
+    reward-money: 200
+
+  # ---------------- Combate ----------------
+  cazador:
+    name: "Cazador"
+    description: "Mata 20 zombis"
+    category: "Combate"
+    icon: IRON_SWORD
+    type: kill
+    target: ZOMBIE
+    amount: 20
+    reward-money: 300
+    reward-xp: 1
+
+  cazador_experto:
+    name: "Cazador experto"
+    description: "Mata 30 esqueletos"
+    category: "Combate"
+    icon: BOW
+    type: kill
+    target: SKELETON
+    amount: 30
+    requires: [cazador]
+    reward-money: 500
+    reward-xp: 2
+
+  luchador:
+    name: "Luchador"
+    description: "Golpea 50 veces a criaturas o monstruos"
+    category: "Combate"
+    icon: IRON_AXE
+    type: attack
+    amount: 50
+    reward-money: 250
+
+  superviviente:
+    name: "Superviviente"
+    description: "Recibe 20 golpes sin rendirte"
+    category: "Combate"
+    icon: SHIELD
+    type: hurt
+    amount: 20
+    reward-money: 150
+
+  # ---------------- Agricultura y animales ----------------
+  granjero:
+    name: "Granjero"
+    description: "Cosecha 32 trigos maduros"
+    category: "Agricultura"
+    icon: WHEAT
+    type: harvest
+    target: WHEAT
+    amount: 32
+    reward-money: 250
+
+  sembrador:
+    name: "Sembrador"
+    description: "Planta 20 cultivos o árboles"
+    category: "Agricultura"
+    icon: WHEAT_SEEDS
+    type: plant
+    amount: 20
+    reward-money: 150
+
+  labrador:
+    name: "Labrador"
+    description: "Arar 10 bloques de tierra con azada"
+    category: "Agricultura"
+    icon: IRON_HOE
+    type: till
+    amount: 10
+    reward-money: 150
+
+  criador:
+    name: "Criador"
+    description: "Cría 5 vacas"
+    category: "Animales"
+    icon: EGG
+    type: breed
+    target: COW
+    amount: 5
+    reward-money: 250
+
+  domador:
+    name: "Domador"
+    description: "Doma un lobo"
+    category: "Animales"
+    icon: BONE
+    type: tame
+    target: WOLF
+    amount: 1
+    reward-money: 300
+
+  esquilador:
+    name: "Esquilador"
+    description: "Esquila 5 ovejas"
+    category: "Animales"
+    icon: SHEARS
+    type: shear
+    target: SHEEP
+    amount: 5
+    reward-money: 200
+
+  lechero:
+    name: "Lechero"
+    description: "Ordeña 3 vacas con cubo"
+    category: "Animales"
+    icon: MILK_BUCKET
+    type: milk
+    target: COW
+    amount: 3
+    reward-money: 150
+
+  # ---------------- Objetos y comercio ----------------
+  recolector:
+    name: "Recolector"
+    description: "Recoge 64 objetos del suelo"
+    category: "Objetos"
+    icon: CHEST
+    type: pickup
+    amount: 64
+    reward-money: 150
+
+  manitas:
+    name: "Manitas"
+    description: "Suelta 16 objetos al suelo"
+    category: "Objetos"
+    icon: FEATHER
+    type: drop
+    amount: 16
+    reward-money: 100
+
+  artesano:
+    name: "Artesano"
+    description: "Craftea 5 objetos en la mesa"
+    category: "Artesanía"
+    icon: CRAFTING_TABLE
+    type: craft
+    amount: 5
+    reward-money: 200
+
+  forjador:
+    name: "Forjador"
+    description: "Usa la mesa de forja una vez"
+    category: "Artesanía"
+    icon: SMITHING_TABLE
+    type: smith
+    amount: 1
+    reward-money: 150
+
+  herrero:
+    name: "Herrero"
+    description: "Repara o renombra algo en un yunque"
+    category: "Artesanía"
+    icon: ANVIL
+    type: anvil
+    amount: 1
+    reward-money: 150
+
+  pescador:
+    name: "Pescador"
+    description: "Pesca 10 peces"
+    category: "Pesca"
+    icon: FISHING_ROD
+    type: fish
+    amount: 10
+    reward-money: 200
+
+  comprador:
+    name: "Comprador"
+    description: "Compra 8 objetos a aldeanos o en carteles de tienda"
+    category: "Comercio"
+    icon: EMERALD
+    type: buy
+    amount: 8
+    reward-money: 200
+
+  vendedor:
+    name: "Vendedor"
+    description: "Vende 8 objetos en carteles de tienda"
+    category: "Comercio"
+    icon: GOLD_INGOT
+    type: sell
+    amount: 8
+    reward-money: 200
+
+  comerciante:
+    name: "Comerciante"
+    description: "Realiza 5 intercambios con aldeanos"
+    category: "Comercio"
+    icon: VILLAGER_SPAWN_EGG
+    type: trade
+    amount: 5
+    reward-money: 250
+
+  # ---------------- Día a día ----------------
+  dormilon:
+    name: "Dormilón"
+    description: "Duerme en una cama 3 veces"
+    category: "General"
+    icon: RED_BED
+    type: sleep
+    amount: 3
+    reward-money: 100
+
+  saltarin:
+    name: "Saltarín"
+    description: "Salta 50 veces"
+    category: "General"
+    icon: FEATHER
+    type: jump
+    amount: 50
+    reward-money: 100
+
+  sigiloso:
+    name: "Sigiloso"
+    description: "Agáchate 20 veces"
+    category: "General"
+    icon: LEATHER_BOOTS
+    type: sneak
+    amount: 20
+    reward-money: 100
+
+  hablador:
+    name: "Hablador"
+    description: "Envía 25 mensajes en el chat"
+    category: "General"
+    icon: WRITTEN_BOOK
+    type: chat
+    amount: 25
+    reward-money: 100
+
+  fiel:
+    name: "Fiel"
+    description: "Conéctate al servidor 5 veces"
+    category: "General"
+    icon: NETHER_STAR
+    type: join
+    amount: 5
+    reward-money: 300
+
+  veterano:
+    name: "Veterano"
+    description: "Juega 30 minutos"
+    category: "General"
+    icon: CLOCK
+    type: playtime
+    amount: 30
+    reward-money: 400
+    reward-xp: 2
+
+  # ================= MISIONES AMPLIADAS =================
+
+  # ---------------- Exploración ----------------
+  nadador:
+    name: "Nadador"
+    description: "Nada 500 bloques en el agua"
+    category: "Exploración"
+    icon: WATER_BUCKET
+    type: swim
+    amount: 500
+    reward-money: 300
+
+  volador:
+    name: "Volador"
+    description: "Planea 500 bloques con elytra"
+    category: "Exploración"
+    icon: ELYTRA
+    type: glide
+    amount: 500
+    reward-money: 800
+    reward-xp: 2
+
+  esprinter:
+    name: "Esprínter"
+    description: "Empieza a esprintar 50 veces"
+    category: "Exploración"
+    icon: SUGAR
+    type: sprint
+    amount: 50
+    reward-money: 150
+
+  viajero_dimensiones:
+    name: "Viajero dimensional"
+    description: "Cambia de mundo o dimensión 5 veces"
+    category: "Exploración"
+    icon: ENDER_EYE
+    type: world
+    amount: 5
+    reward-money: 400
+
+  trotamundos:
+    name: "Trotamundos"
+    description: "Recorre 10000 bloques a pie"
+    category: "Exploración"
+    icon: COMPASS
+    type: travel
+    amount: 10000
+    requires: [explorador]
+    reward-money: 1500
+    reward-xp: 2
+
+  saltarin_experto:
+    name: "Saltarín experto"
+    description: "Salta 500 veces"
+    category: "Exploración"
+    icon: RABBIT_FOOT
+    type: jump
+    amount: 500
+    requires: [saltarin]
+    reward-money: 600
+
+  # ---------------- Minería ----------------
+  picapedrero:
+    name: "Picapedrero"
+    description: "Rompe 500 bloques de cualquier tipo"
+    category: "Minería"
+    icon: IRON_PICKAXE
+    type: mine
+    amount: 500
+    reward-money: 500
+
+  minero_diamantes:
+    name: "Cazador de diamantes"
+    description: "Rompe 32 menas de diamante"
+    category: "Minería"
+    icon: DIAMOND
+    type: mine
+    target: DIAMOND_ORE
+    amount: 32
+    requires: [minero_novato]
+    reward-money: 1200
+    reward-xp: 2
+
+  minero_profundo:
+    name: "Minero profundo"
+    description: "Rompe 128 bloques de pizarra profunda"
+    category: "Minería"
+    icon: DEEPSLATE
+    type: mine
+    target: DEEPSLATE
+    amount: 128
+    reward-money: 350
+
+  minero_obsidiana:
+    name: "Minero de obsidiana"
+    description: "Rompe 10 bloques de obsidiana"
+    category: "Minería"
+    icon: OBSIDIAN
+    type: mine
+    target: OBSIDIAN
+    amount: 10
+    reward-money: 400
+
+  minero_esmeralda:
+    name: "Cazador de esmeraldas"
+    description: "Rompe 10 menas de esmeralda"
+    category: "Minería"
+    icon: EMERALD
+    type: mine
+    target: EMERALD_ORE
+    amount: 10
+    requires: [minero_novato]
+    reward-money: 900
+    reward-xp: 2
+
+  # ---------------- Construcción ----------------
+  albanil:
+    name: "Albañil"
+    description: "Coloca 256 bloques de cualquier tipo"
+    category: "Construcción"
+    icon: BRICKS
+    type: place
+    amount: 256
+    reward-money: 500
+
+  carpintero:
+    name: "Carpintero"
+    description: "Coloca 64 tablones de roble"
+    category: "Construcción"
+    icon: OAK_PLANKS
+    type: place
+    target: OAK_PLANKS
+    amount: 64
+    reward-money: 200
+
+  vidriero:
+    name: "Vidriero"
+    description: "Coloca 64 bloques de cristal"
+    category: "Construcción"
+    icon: GLASS
+    type: place
+    target: GLASS
+    amount: 64
+    reward-money: 200
+
+  arquitecto:
+    name: "Arquitecto"
+    description: "Coloca 1000 bloques de cualquier tipo"
+    category: "Construcción"
+    icon: SCAFFOLDING
+    type: place
+    amount: 1000
+    requires: [albanil]
+    reward-money: 1500
+    reward-xp: 2
+
+  # ---------------- Combate ----------------
+  cazador_creepers:
+    name: "Anti-creeper"
+    description: "Mata 15 creepers"
+    category: "Combate"
+    icon: GUNPOWDER
+    type: kill
+    target: CREEPER
+    amount: 15
+    reward-money: 300
+
+  cazador_endermans:
+    name: "Cazador de endermans"
+    description: "Mata 15 endermans"
+    category: "Combate"
+    icon: ENDER_PEARL
+    type: kill
+    target: ENDERMAN
+    amount: 15
+    reward-money: 400
+
+  guardian_oceano:
+    name: "Guardián del océano"
+    description: "Mata 3 guardianes ancianos"
+    category: "Combate"
+    icon: PRISMARINE_SHARD
+    type: kill
+    target: ELDER_GUARDIAN
+    amount: 3
+    reward-money: 800
+    reward-xp: 2
+
+  jefe_wither:
+    name: "Cazador del Wither"
+    description: "Mata al Wither"
+    category: "Combate"
+    icon: NETHER_STAR
+    type: kill
+    target: WITHER
+    amount: 1
+    announce: true
+    reward-money: 2000
+    reward-xp: 3
+
+  jefe_dragon:
+    name: "Matadragones"
+    description: "Mata al dragón Ender"
+    category: "Combate"
+    icon: DRAGON_EGG
+    type: kill
+    target: ENDER_DRAGON
+    amount: 1
+    announce: true
+    reward-money: 5000
+    reward-xp: 5
+
+  arquero:
+    name: "Arquero"
+    description: "Dispara 50 flechas con arco o ballesta"
+    category: "Combate"
+    icon: BOW
+    type: shoot
+    amount: 50
+    reward-money: 250
+
+  lanzador:
+    name: "Lanzador"
+    description: "Lanza 30 proyectiles (bolas de nieve, huevos, tridentes...)"
+    category: "Combate"
+    icon: SNOWBALL
+    type: launch
+    amount: 30
+    reward-money: 200
+
+  gladiador:
+    name: "Gladiador"
+    description: "Golpea 250 veces a criaturas o monstruos"
+    category: "Combate"
+    icon: DIAMOND_SWORD
+    type: attack
+    amount: 250
+    requires: [luchador]
+    reward-money: 600
+
+  muro_humano:
+    name: "Muro humano"
+    description: "Recibe 100 golpes sin rendirte"
+    category: "Combate"
+    icon: NETHERITE_CHESTPLATE
+    type: hurt
+    amount: 100
+    requires: [superviviente]
+    reward-money: 400
+
+  renacido:
+    name: "Renacido"
+    description: "Renace tras morir 3 veces"
+    category: "Combate"
+    icon: TOTEM_OF_UNDYING
+    type: respawn
+    amount: 3
+    reward-money: 150
+
+  # ---------------- Agricultura ----------------
+  hortelano:
+    name: "Hortelano"
+    description: "Cosecha 64 cultivos de cualquier tipo"
+    category: "Agricultura"
+    icon: CARROT
+    type: harvest
+    amount: 64
+    reward-money: 300
+
+  panadero:
+    name: "Panadero"
+    description: "Cosecha 128 trigos maduros"
+    category: "Agricultura"
+    icon: BREAD
+    type: harvest
+    target: WHEAT
+    amount: 128
+    requires: [granjero]
+    reward-money: 500
+
+  abonador:
+    name: "Abonador"
+    description: "Usa harina de huesos 20 veces"
+    category: "Agricultura"
+    icon: BONE_MEAL
+    type: fertilize
+    amount: 20
+    reward-money: 150
+
+  sembrador_experto:
+    name: "Sembrador experto"
+    description: "Planta 100 cultivos o árboles"
+    category: "Agricultura"
+    icon: OAK_SAPLING
+    type: plant
+    amount: 100
+    requires: [sembrador]
+    reward-money: 400
+
+  # ---------------- Animales ----------------
+  ganadero:
+    name: "Ganadero"
+    description: "Cría 20 animales"
+    category: "Animales"
+    icon: WHEAT
+    type: breed
+    amount: 20
+    requires: [criador]
+    reward-money: 400
+
+  domador_experto:
+    name: "Domador experto"
+    description: "Doma 5 animales"
+    category: "Animales"
+    icon: LEAD
+    type: tame
+    amount: 5
+    requires: [domador]
+    reward-money: 500
+
+  pastor:
+    name: "Pastor"
+    description: "Esquila 20 ovejas"
+    category: "Animales"
+    icon: WHITE_WOOL
+    type: shear
+    target: SHEEP
+    amount: 20
+    requires: [esquilador]
+    reward-money: 400
+
+  vaquero:
+    name: "Vaquero"
+    description: "Ordeña 15 vacas"
+    category: "Animales"
+    icon: MILK_BUCKET
+    type: milk
+    target: COW
+    amount: 15
+    requires: [lechero]
+    reward-money: 300
+
+  lazador:
+    name: "Lazador"
+    description: "Ata 5 animales con correa"
+    category: "Animales"
+    icon: LEAD
+    type: leash
+    amount: 5
+    reward-money: 200
+
+  montador:
+    name: "Montador"
+    description: "Monta 10 veces cualquier criatura o vehículo"
+    category: "Animales"
+    icon: DIAMOND_HORSE_ARMOR
+    type: mount
+    amount: 10
+    requires: [jinete]
+    reward-money: 300
+
+  # ---------------- Objetos y comercio ----------------
+  gran_comprador:
+    name: "Gran comprador"
+    description: "Compra 32 objetos a aldeanos o en carteles de tienda"
+    category: "Comercio"
+    icon: EMERALD_BLOCK
+    type: buy
+    amount: 32
+    requires: [comprador]
+    reward-money: 500
+
+  gran_vendedor:
+    name: "Gran vendedor"
+    description: "Vende 32 objetos en carteles de tienda"
+    category: "Comercio"
+    icon: GOLD_BLOCK
+    type: sell
+    amount: 32
+    requires: [vendedor]
+    reward-money: 500
+
+  mercader:
+    name: "Mercader"
+    description: "Haz 25 intercambios con aldeanos"
+    category: "Comercio"
+    icon: BELL
+    type: trade
+    amount: 25
+    requires: [comerciante]
+    reward-money: 700
+
+  acumulador:
+    name: "Acumulador"
+    description: "Recoge 512 objetos del suelo"
+    category: "Objetos"
+    icon: HOPPER
+    type: pickup
+    amount: 512
+    requires: [recolector]
+    reward-money: 400
+
+  generoso:
+    name: "Generoso"
+    description: "Suelta 64 objetos al suelo"
+    category: "Objetos"
+    icon: REDSTONE
+    type: drop
+    amount: 64
+    requires: [manitas]
+    reward-money: 250
+
+  bebedor:
+    name: "Bebedor"
+    description: "Bebe 5 pociones, miel o leche"
+    category: "Objetos"
+    icon: HONEY_BOTTLE
+    type: drink
+    amount: 5
+    reward-money: 200
+
+  alquimista:
+    name: "Alquimista"
+    description: "Prepara 10 pociones en la mesa de pociones"
+    category: "Artesanía"
+    icon: BREWING_STAND
+    type: brew
+    amount: 10
+    reward-money: 400
+
+  chatarrero:
+    name: "Chatarrero"
+    description: "Rompe 3 herramientas por desgaste"
+    category: "Artesanía"
+    icon: STONE_PICKAXE
+    type: break_tool
+    amount: 3
+    reward-money: 200
+
+  encantador:
+    name: "Encantador"
+    description: "Encanta 5 objetos"
+    category: "Artesanía"
+    icon: ENCHANTING_TABLE
+    type: enchant
+    target: ""
+    amount: 5
+    reward-money: 400
+
+  encantador_experto:
+    name: "Encantador experto"
+    description: "Encanta 20 objetos"
+    category: "Artesanía"
+    icon: ENCHANTED_BOOK
+    type: enchant
+    amount: 20
+    requires: [encantador]
+    reward-money: 900
+    reward-xp: 2
+
+  herrero_experto:
+    name: "Herrero experto"
+    description: "Usa el yunque 10 veces"
+    category: "Artesanía"
+    icon: ANVIL
+    type: anvil
+    amount: 10
+    requires: [herrero]
+    reward-money: 400
+
+  reparador:
+    name: "Reparador"
+    description: "Repara 5 veces un objeto con experiencia (Mending)"
+    category: "Artesanía"
+    icon: EXPERIENCE_BOTTLE
+    type: mend
+    amount: 5
+    reward-money: 300
+
+  pescador_experto:
+    name: "Pescador experto"
+    description: "Pesca 50 peces"
+    category: "Pesca"
+    icon: COD
+    type: fish
+    amount: 50
+    requires: [pescador]
+    reward-money: 600
+
+  # ---------------- Estaciones ----------------
+  cocinero:
+    name: "Cocinero"
+    description: "Saca 64 objetos del horno, ahumador o alto horno"
+    category: "Artesanía"
+    icon: COOKED_BEEF
+    type: smelt
+    amount: 64
+    requires: [fundidor]
+    reward-money: 400
+
+  fundidor_experto:
+    name: "Fundidor experto"
+    description: "Funde 128 lingotes de hierro"
+    category: "Minería"
+    icon: IRON_BLOCK
+    type: smelt
+    target: IRON_INGOT
+    amount: 128
+    requires: [fundidor]
+    reward-money: 700
+
+  artesano_experto:
+    name: "Artesano experto"
+    description: "Craftea 50 objetos en la mesa"
+    category: "Artesanía"
+    icon: CARTOGRAPHY_TABLE
+    type: craft
+    amount: 50
+    requires: [artesano]
+    reward-money: 500
+
+  cortador:
+    name: "Cortador"
+    description: "Usa el cortapiedras 10 veces"
+    category: "Artesanía"
+    icon: STONECUTTER
+    type: stonecut
+    amount: 10
+    reward-money: 250
+
+  forjador_experto:
+    name: "Forjador experto"
+    description: "Usa la mesa de forja 5 veces"
+    category: "Artesanía"
+    icon: NETHERITE_INGOT
+    type: smith
+    amount: 5
+    reward-money: 400
+
+  # ---------------- Día a día ----------------
+  lector:
+    name: "Lector"
+    description: "Coloca un libro en un atril"
+    category: "General"
+    icon: LECTERN
+    type: lectern
+    amount: 1
+    reward-money: 150
+
+  escritor:
+    name: "Escritor"
+    description: "Firma un libro y pluma"
+    category: "General"
+    icon: WRITABLE_BOOK
+    type: book
+    amount: 1
+    reward-money: 300
+
+  faro:
+    name: "Guía del faro"
+    description: "Cambia el efecto de un faro"
+    category: "General"
+    icon: BEACON
+    type: beacon
+    amount: 1
+    reward-money: 300
+
+  poseidon:
+    name: "Poseidón"
+    description: "Usa el impulso del tridente (Riptide) 5 veces"
+    category: "General"
+    icon: TRIDENT
+    type: riptide
+    amount: 5
+    reward-money: 400
+
+  aventurero:
+    name: "Aventurero"
+    description: "Consigue 10 logros/avances"
+    category: "General"
+    icon: FILLED_MAP
+    type: advancement
+    amount: 10
+    reward-money: 500
+
+  explorador_logros:
+    name: "Coleccionista de logros"
+    description: "Consigue 30 logros/avances"
+    category: "General"
+    icon: NETHER_STAR
+    type: advancement
+    amount: 30
+    requires: [aventurero]
+    reward-money: 1200
+    reward-xp: 2
+
+  aprendiz:
+    name: "Aprendiz"
+    description: "Sube 5 niveles de experiencia"
+    category: "General"
+    icon: LAPIS_LAZULI
+    type: level
+    amount: 5
+    reward-money: 300
+
+  maestro:
+    name: "Maestro"
+    description: "Sube 15 niveles de experiencia"
+    category: "General"
+    icon: EXPERIENCE_BOTTLE
+    type: level
+    amount: 15
+    requires: [aprendiz]
+    reward-money: 800
+    reward-xp: 2
+
+  dormilon_experto:
+    name: "Dormilón experto"
+    description: "Duerme en una cama 10 veces"
+    category: "General"
+    icon: YELLOW_BED
+    type: sleep
+    amount: 10
+    requires: [dormilon]
+    reward-money: 300
+
+  sigiloso_experto:
+    name: "Sigiloso experto"
+    description: "Agáchate 100 veces"
+    category: "General"
+    icon: SCULK_SENSOR
+    type: sneak
+    amount: 100
+    requires: [sigiloso]
+    reward-money: 250
+
+  hablador_experto:
+    name: "Hablador experto"
+    description: "Envía 100 mensajes en el chat"
+    category: "General"
+    icon: PAPER
+    type: chat
+    amount: 100
+    requires: [hablador]
+    reward-money: 250
+
+  fiel_experto:
+    name: "Fiel experto"
+    description: "Conéctate al servidor 15 veces"
+    category: "General"
+    icon: HEART_OF_THE_SEA
+    type: join
+    amount: 15
+    requires: [fiel]
+    reward-money: 600
+
+  veterano_experto:
+    name: "Veterano experto"
+    description: "Juega 180 minutos"
+    category: "General"
+    icon: CLOCK
+    type: playtime
+    amount: 180
+    requires: [veterano]
+    reward-money: 1500
+    reward-xp: 3
+
+  explorador_experto:
+    name: "Explorador experto"
+    description: "Recorre 25000 bloques a pie"
+    category: "Exploración"
+    icon: COMPASS
+    type: travel
+    amount: 25000
+    requires: [trotamundos]
+    reward-money: 2500
+    reward-xp: 3
+
+  maestro_artesano:
+    name: "Maestro artesano"
+    description: "Craftea 200 objetos en la mesa"
+    category: "Artesanía"
+    icon: ANCIENT_DEBRIS
+    type: craft
+    amount: 200
+    requires: [artesano_experto]
+    reward-money: 2000
+    reward-xp: 3
+
+  gourmet:
+    name: "Gourmet"
+    description: "Come 30 alimentos o bebidas"
+    category: "Objetos"
+    icon: COOKED_CHICKEN
+    type: eat
+    amount: 30
+    reward-money: 200
+
+  explorador_cofres:
+    name: "Buscador de tesoros"
+    description: "Abre 25 cofres o contenedores"
+    category: "Objetos"
+    icon: CHEST
+    type: open
+    amount: 25
+    reward-money: 250
+
+  duelista:
+    name: "Duelista"
+    description: "Mata a 5 jugadores en PvP"
+    category: "Combate"
+    icon: PLAYER_HEAD
+    type: pvp
+    amount: 5
+    reward-money: 500
+
+  caido:
+    name: "Caído y en pie"
+    description: "Muere 3 veces y vuelve a intentarlo"
+    category: "Combate"
+    icon: SKELETON_SKULL
+    type: die
+    amount: 3
+    reward-money: 150
+
+  aguador:
+    name: "Aguador"
+    description: "Llena 10 cubos con agua, lava o nieve"
+    category: "Objetos"
+    icon: LAVA_BUCKET
+    type: fill
+    amount: 10
+    reward-money: 150
+
+  vertedor:
+    name: "Vertedor"
+    description: "Vacía 10 cubos en el mundo"
+    category: "Objetos"
+    icon: BUCKET
+    type: empty
+    amount: 10
+    reward-money: 150
+
+  # ---------------- Minas y forja avanzada ----------------
+  minero_netherita:
+    name: "Minero de Netherita"
+    description: "Mina 20 bloques de restos antiguos"
+    category: "Minería"
+    icon: ANCIENT_DEBRIS
+    type: mine
+    target: ANCIENT_DEBRIS
+    amount: 20
+    requires: ["minero_diamantes"]
+    reward-money: 500
+
+  forjador_netherita:
+    name: "Forjador de Netherita"
+    description: "Forja 5 ítems de netherita en la mesa de forja"
+    category: "Artesanía"
+    icon: NETHERITE_INGOT
+    type: smith
+    target: NETHERITE_INGOT
+    amount: 5
+    requires: ["forjador_experto"]
+    reward-money: 400
+
+  recortador_armadura:
+    name: "Recortador de Armadura"
+    description: "Aplica 3 recortes (smithing_trim) a piezas de armadura"
+    category: "Artesanía"
+    icon: SMITHING_TABLE
+    type: smith
+    target: NETHERITE_CHESTPLATE
+    amount: 3
+    requires: ["forjador_experto"]
+    reward-money: 350
+
+  afilador:
+    name: "Afilador"
+    description: "Usa la afiladora (grindstone) 10 veces"
+    category: "Artesanía"
+    icon: GRINDSTONE
+    type: grindstone
+    amount: 10
+    requires: ["herrero"]
+    reward-money: 200
+
+  # ---------------- Alquimia y pociones ----------------
+  alquimista_maestro:
+    name: "Alquimista Maestro"
+    description: "Prepara 50 pociones en el soporte de elaboración"
+    category: "Artesanía"
+    icon: BREWING_STAND
+    type: brew
+    amount: 50
+    requires: ["alquimista"]
+    reward-money: 400
+
+  bebedor_experto:
+    name: "Bebedor Experto"
+    description: "Bebe 25 pociones o botellas de miel"
+    category: "Objetos"
+    icon: POTION
+    type: drink
+    amount: 25
+    requires: ["bebedor"]
+    reward-money: 250
+
+  # ---------------- Combate variado ----------------
+  cazador_guardianes:
+    name: "Cazador de Guardianes"
+    description: "Mata 20 guardianes o guardianes ancianos"
+    category: "Combate"
+    icon: PRISMARINE_SHARD
+    type: kill
+    target: GUARDIAN
+    amount: 20
+    requires: ["cazador"]
+    reward-money: 300
+
+  slayer_vex:
+    name: "Perdición de los Vex"
+    description: "Mata 15 vexes"
+    category: "Combate"
+    icon: IRON_SWORD
+    type: kill
+    target: VEX
+    amount: 15
+    requires: ["cazador_experto"]
+    reward-money: 350
+
+  # ---------------- Exploración y viaje ----------------
+  viajero_nether:
+    name: "Viajero del Nether"
+    description: "Viaja 15 bloques en el Nether"
+    category: "Exploración"
+    icon: NETHERRACK
+    type: travel
+    amount: 15
+    requires: ["viajero_dimensiones"]
+    reward-money: 300
+
+  explorador_end:
+    name: "Explorador del End"
+    description: "Viaja 30 bloques en el End"
+    category: "Exploración"
+    icon: END_STONE
+    type: travel
+    amount: 30
+    requires: ["viajero_nether"]
+    reward-money: 400
+
+  # ---------------- Construcción y decoración ----------------
+  decorador:
+    name: "Decorador"
+    description: "Coloca 128 bloques decorativos (ladrillos, vidrio, andamio)"
+    category: "Construcción"
+    icon: BRICKS
+    type: place
+    amount: 128
+    requires: ["arquitecto"]
+    reward-money: 300
+
+  # ---------------- Agricultura y animales ----------------
+  granjero_maestro:
+    name: "Granjero Maestro"
+    description: "Cosecha 256 cultivos en total"
+    category: "Agricultura"
+    icon: WHEAT
+    type: harvest
+    amount: 256
+    requires: ["panadero"]
+    reward-money: 300
+
+  pastorcillo:
+    name: "Pastorcillo"
+    description: "Cría 30 animales de granja"
+    category: "Animales"
+    icon: WHEAT
+    type: breed
+    amount: 30
+    requires: ["ganadero"]
+    reward-money: 300
+
+  # ---------------- Comercio ----------------
+  comerciante_maestro:
+    name: "Comerciante Maestro"
+    description: "Realiza 50 intercambios con aldeanos"
+    category: "Comercio"
+    icon: BELL
+    type: trade
+    amount: 50
+    requires: ["mercader"]
+    reward-money: 350
+
+  # ---------------- General / logros ----------------
+  logrero:
+    name: "Logrero"
+    description: "Consigue 50 avances del juego"
+    category: "General"
+    icon: NETHER_STAR
+    type: advancement
+    amount: 50
+    requires: ["explorador_logros"]
+    reward-money: 400
+
+  nivel_maestro:
+    name: "Nivel Maestro"
+    description: "Llega al nivel 30 de experiencia"
+    category: "General"
+    icon: EXPERIENCE_BOTTLE
+    type: level
+    amount: 30
+    requires: ["maestro"]
+    reward-money: 250
+
+  # ---------------- Objetos e interacción ----------------
+  pescador_maestro:
+    name: "Pescador Maestro"
+    description: "Pesca 100 objetos"
+    category: "Pesca"
+    icon: COD
+    type: fish
+    amount: 100
+    requires: ["pescador_experto"]
+    reward-money: 300
+
+  cocinero_maestro:
+    name: "Cocinero Maestro"
+    description: "Cocina 256 alimentos en horno/fogata"
+    category: "Artesanía"
+    icon: COOKED_BEEF
+    type: smelt
+    amount: 256
+    requires: ["cocinero"]
+    reward-money: 300
+
+  gourmet_maestro:
+    name: "Gourmet"
+    description: "Come 80 alimentos distintos"
+    category: "Objetos"
+    icon: COOKED_CHICKEN
+    type: eat
+    amount: 80
+    requires: ["gourmet"]
+    reward-money: 250
+
+  durmiente_maestro:
+    name: "Durmiente Maestro"
+    description: "Duerme en una cama 30 veces"
+    category: "General"
+    icon: YELLOW_BED
+    type: sleep
+    amount: 30
+    requires: ["dormilon_experto"]
+    reward-money: 200
+
+  saltador_maestro:
+    name: "Saltador Maestro"
+    description: "Salta 1000 veces"
+    category: "General"
+    icon: FEATHER
+    type: jump
+    amount: 1000
+    requires: ["saltarin_experto"]
+    reward-money: 200
+
+  sigiloso_maestro:
+    name: "Sigiloso Maestro"
+    description: "Se agacha 300 veces moviéndose"
+    category: "General"
+    icon: SCULK_SENSOR
+    type: sneak
+    amount: 300
+    requires: ["sigiloso_experto"]
+    reward-money: 200
+
+  charlan_maestro:
+    name: "Charlán Maestro"
+    description: "Escribe 300 mensajes en el chat"
+    category: "General"
+    icon: PAPER
+    type: chat
+    amount: 300
+    requires: ["hablador_experto"]
+    reward-money: 200
+
+  viajero_infinito:
+    name: "Viajero Infinito"
+    description: "Recorre 100 000 bloques"
+    category: "Exploración"
+    icon: COMPASS
+    type: travel
+    amount: 100000
+    requires: ["explorador_experto"]
+    reward-money: 1000
+
+  # ---------------- Misiones ampliadas: Nether y End ----------------
+  constructor_nether:
+    name: "Constructor del Nether"
+    description: "Coloca 100 bloques en el Nether"
+    category: "Exploración"
+    icon: NETHERRACK
+    type: place
+    amount: 100
+    requires: ["viajero_nether"]
+    reward-money: 400
+
+  explorador_cuevas:
+    name: "Explorador de Cuevas"
+    description: "Entra en 50 cuevas diferentes"
+    category: "Exploración"
+    icon: TORCH
+    type: travel
+    amount: 50
+    reward-money: 300
+
+  pescador_tridente:
+    name: "Pescador de Tridentes"
+    description: "Pesca 5 tridentes"
+    category: "Pesca"
+    icon: TRIDENT
+    type: fish
+    target: TRIDENT
+    amount: 5
+    requires: ["pescador_maestro"]
+    reward-money: 1000
+    reward-xp: 3
+
+  cazador_guardian:
+    name: "Cazador de Guardianes"
+    description: "Mata 5 guardianes oceánicos"
+    category: "Combate"
+    icon: PRISMARINE_SHARD
+    type: kill
+    target: GUARDIAN
+    amount: 5
+    requires: ["cazador_creepers"]
+    reward-money: 700
+
+  constructor_end:
+    name: "Constructor del End"
+    description: "Coloca 50 bloques en el End"
+    category: "Exploración"
+    icon: END_STONE
+    type: place
+    amount: 50
+    requires: ["explorador_end"]
+    reward-money: 500
+
+  recolector_hongos:
+    name: "Recolector de Hongos"
+    description: "Recolecta 64 hongos del Nether"
+    category: "Agricultura"
+    icon: CRIMSON_FUNGUS
+    type: harvest
+    amount: 64
+    reward-money: 300
+
+  granjero_nether:
+    name: "Granjero del Nether"
+    description: "Cultiva 64 hongos carmesí o distorsionados"
+    category: "Agricultura"
+    icon: CRIMSON_FUNGUS
+    type: plant
+    amount: 64
+    requires: ["recolector_hongos"]
+    reward-money: 400
+
+  cazador_hoglins:
+    name: "Cazador de Hoglins"
+    description: "Mata 20 hoglins"
+    category: "Combate"
+    icon: PORKCHOP
+    type: kill
+    target: HOGLIN
+    amount: 20
+    requires: ["cazador"]
+    reward-money: 500
+
+  viajero_bastion:
+    name: "Viajero del Bastión"
+    description: "Entra en 5 bastiones remanentes"
+    category: "Exploración"
+    icon: GOLD_BLOCK
+    type: travel
+    amount: 5
+    requires: ["viajero_nether"]
+    reward-money: 600
+
+  saqueador_bastion:
+    name: "Saqueador de Bastión"
+    description: "Saquea 3 cofres de bastión remanente"
+    category: "Objetos"
+    icon: CHEST
+    type: open
+    amount: 3
+    requires: ["viajero_bastion"]
+    reward-money: 800
+
+  viajero_fortaleza:
+    name: "Viajero de la Fortaleza"
+    description: "Entra en 5 fortalezas del Nether"
+    category: "Exploración"
+    icon: NETHER_BRICKS
+    type: travel
+    amount: 5
+    requires: ["viajero_nether"]
+    reward-money: 600
+
+  cazador_blaze:
+    name: "Cazador de Blazes"
+    description: "Mata 20 blazes"
+    category: "Combate"
+    icon: BLAZE_ROD
+    type: kill
+    target: BLAZE
+    amount: 20
+    requires: ["cazador_creepers"]
+    reward-money: 700
+
+  recolector_llorosa:
+    name: "Recolector de Llorosa"
+    description: "Recolecta 32 bloques de llanto de obsidiana"
+    category: "Minería"
+    icon: CRYING_OBSIDIAN
+    type: mine
+    target: CRYING_OBSIDIAN
+    amount: 32
+    requires: ["minero_obsidiana"]
+    reward-money: 600
+
+  viajero_ciudad_end:
+    name: "Viajero de la Ciudad del End"
+    description: "Entra en 1 ciudad del End"
+    category: "Exploración"
+    icon: PURPUR_BLOCK
+    type: travel
+    amount: 1
+    requires: ["explorador_end"]
+    reward-money: 800
+
+  cazador_shulker:
+    name: "Cazador de Shulkers"
+    description: "Mata 20 shulkers"
+    category: "Combate"
+    icon: SHULKER_SHELL
+    type: kill
+    target: SHULKER
+    amount: 20
+    requires: ["cazador_endermans"]
+    reward-money: 900
+
+  recolector_elytra:
+    name: "Recolector de Elytras"
+    description: "Obtiene 1 elytra de un barco del End"
+    category: "Objetos"
+    icon: ELYTRA
+    type: open
+    amount: 1
+    requires: ["viajero_ciudad_end"]
+    reward-money: 2000
+    reward-xp: 3
+
+  # ---------------- Misión manual de ejemplo ----------------
+  ejemplo:
+    name: "Misión de ejemplo"
+    description: "Se entrega a mano con /vc mision dar"
+    category: "Ejemplos"
+    icon: PAPER
+    type: manual
+    amount: 1
+    hidden: true

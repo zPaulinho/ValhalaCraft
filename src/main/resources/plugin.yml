@@ -1,0 +1,39 @@
+name: ValhalaCraft
+version: '${version}'
+main: com.valhala.craft.ValhalaCraftPlugin
+api-version: '${apiVersion}'
+softdepend: [PlaceholderAPI, CraftEngine, ItemsAdder, Oraxen, Nexo, Essentials]
+author: zPaulinho
+description: Sistema de crafteos personalizados con GUI y archivos YAML.
+
+commands:
+  valhallacraft:
+    description: Comandos principales de ValhalaCraft.
+    usage: /valhallacraft <gui|crear|ver|menu|buscar|info|renombrar|duplicar|dar|eliminar|deshacer|mano|items|coste|cooldown|economia|requisitos|mision|misiones|hud|estadisticas|ranking|validar|limpiar|recargar|ayuda>
+    aliases: [vc, craft]
+
+permissions:
+  valhallacraft.admin:
+    description: Acceso total a ValhalaCraft.
+    default: op
+    children:
+      valhallacraft.use: true
+      valhallacraft.create: true
+      valhallacraft.delete: true
+      valhallacraft.give: true
+      valhallacraft.missions: true
+  valhallacraft.use:
+    description: Ver crafts, abrir el menú y buscar.
+    default: op
+  valhallacraft.create:
+    description: Crear, editar, renombrar y duplicar crafts.
+    default: op
+  valhallacraft.delete:
+    description: Eliminar y deshacer crafts.
+    default: op
+  valhallacraft.give:
+    description: Entregar el resultado de un craft.
+    default: op
+  valhallacraft.missions:
+    description: Dar, quitar y recargar misiones de crafts.
+    default: op

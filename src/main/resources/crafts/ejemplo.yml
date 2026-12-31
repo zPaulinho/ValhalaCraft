@@ -1,0 +1,87 @@
+# Ejemplo de craft personalizado para ValhalaCraft
+# Copia este archivo y edítalo para crear tus propios crafts.
+# El nombre del archivo es el ID del craft (ej: craft1.yml, espada.yml).
+
+name: "Espada de Valhala"
+type: shaped # shaped o shapeless
+
+result:
+  material: DIAMOND_SWORD
+  amount: 1
+  name: "&b&lEspada de Valhala"
+  lore:
+    - "&7Forjada por el equipo de ValhalaMC"
+    - "&f&oÚnica y exclusiva"
+  # Encantamientos: clave: nivel (acepta nombre moderno o clásico)
+  enchantments:
+    sharpness: 5
+    unbreaking: 3
+
+# Solo para tipo shaped:
+shape:
+  - "IDI"
+  - "DSD"
+  - "IDI"
+
+# Ingredientes: símbolo -> material (o material:cantidad)
+ingredients:
+  'I': IRON_INGOT
+  'D': DIAMOND
+  'S': STICK
+
+# Para tipo shapeless, deja ingredients como lista y quita shape:
+# type: shapeless
+# ingredients:
+#   - DIAMOND
+#   - STICK:2
+
+# --- Economía y cooldown (opcional) ---
+# cost: 250.0        # dinero que cuesta craftearlo (requiere Vault)
+# cooldown: 60       # segundos por jugador antes de poder repetirlo
+
+# --- Otros tipos de receta ---
+# Horno / ahumador / alto horno / fogata / cortapiedras usan "input":
+# type: furnace
+# result:
+#   material: GOLD_INGOT
+#   amount: 1
+# input: GOLD_ORE
+# experience: 0.7
+# cook-time: 200
+#
+# Tipos válidos: furnace, smoker, blast_furnace, campfire, stonecutter
+#
+# Forja (smithing):
+# type: smithing
+# result:
+#   material: NETHERITE_SWORD
+# template: NETHERITE_UPGRADE_SMITHING_TEMPLATE
+# base: DIAMOND_SWORD
+# addition: NETHERITE_INGOT
+#
+# --- Ítems personalizados ---
+# CraftEngine: escribe su ID con namespace
+# ingredients:
+#   'R': craftengine:ruby
+# result:
+#   material: craftengine:ruby_sword
+#
+# Cualquier otro ítem personalizado del GUI se guarda en Base64 automáticamente:
+# material: "base64:..."
+
+# --- Requisitos de desbloqueo (opcional) ---
+# Se pueden editar desde el botón "Requisitos" del editor o aquí.
+# NO se gasta nada: solo se comprueba para desbloquear el craft.
+# requirements:
+#   money: 500              # debe TENER ese saldo (Vault/Essentials)
+#   level: 10               # debe TENER ese nivel (no se quita)
+#   permission: valhalacraft.craft.espada
+#   mission: minero         # misión completada, definida en missions.yml
+#   items:                  # debe LLEVAR estos ítems (no se entregan)
+#     - material: DIAMOND
+#       amount: 5
+#
+# Si un craft no tiene requirements, se puede craftear libremente (salvo que
+# la config global ponga un dinero, nivel, permiso o misión por defecto).
+# Los requisitos se comprueban en mesa, forja, horno, ahumador, alto horno,
+# cortapiedras y fogata.

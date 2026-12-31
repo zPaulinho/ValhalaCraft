@@ -1,0 +1,86 @@
+# ============================================================================
+# MENSAJES DE VALHALACRAFT v1.1.1
+# Autor: zPaulinho
+# ============================================================================
+# Todos los mensajes del plugin estan aqui, separados de config.yml.
+# Editalos a tu gusto. Soportan MiniMessage (<color:#00FF30>, <gradiente>, etc.)
+# y placeholders como {0}, {1}, {player}, etc.
+# ============================================================================
+
+prefix: "<b><color:#00FF30>ValhalaCraft</color></b> <dark_gray>»</dark_gray> "
+
+# --- Mensajes generales ---
+reload: "<green>Crafts recargados correctamente.</green>"
+created: "<green>Craft '{0}' creado y registrado.</green>"
+deleted: "<green>Craft '{0}' eliminado.</green>"
+not_found: "<red>No se encontro el craft '{0}'.</red>"
+no_permission: "<red>No tienes permiso para usar este comando.</red>"
+usage: "<red>Uso: /valhallacraft <gui|crear|ver|menu|buscar|info|renombrar|duplicar|dar|eliminar|deshacer|mano|items|coste|cooldown|economia|requisitos|mision|misiones|hud|estadisticas|ranking|validar|limpiar|recargar|ayuda></red>"
+saved: "<green>Craft guardado en crafts/{0}.yml</green>"
+
+# --- Editor de crafts ---
+editor_saved: "<green>Craft <white>{0}</white> guardado y registrado como <green><white>{1}</green>.</green>"
+editor_missing_result: "<red>Falta el item de resultado. Coloca lo que quieres que salga en el slot amarillo de la derecha.</red>"
+editor_empty_grid: "<red>Coloca al menos un ingrediente en la cuadrícula 3x3.</red>"
+editor_single_input: "<red>Coloca el ingrediente de entrada en el slot central.</red>"
+editor_smithing_need3: "<red>La forja necesita plantilla, base y aditivo (3 ítems).</red>"
+editor_type_changed: "<gray>Tipo cambiado a <white>{0}</white></gray>"
+editor_cleared: "<gray>Cuadrícula y resultado borrados.</gray>"
+
+# --- Requisitos ---
+req_money: "<gray>Dinero necesario: <white>{0}</white> <gray>(no se gasta)</gray>"
+req_level: "<gray>Nivel necesario: <white>{0}</white></gray>"
+req_permission: "<gray>Permiso: <white>{0}</white></gray>"
+req_mission: "<gray>Misión: <white>{0}</white></gray>"
+req_items: "<gray>Ítems a llevar: <white>{0}</white></gray>"
+req_none: "<gray>Sin requisitos: se puede craftear libremente.</gray>"
+
+# --- Misiones ---
+mission_created: "<green>Misión creada: <white>{0}</white></green>"
+mission_not_found: "<red>No existe la misión <white>{0}</white>.</red>"
+mission_already_exists: "<red>Ya existe una misión con ese nombre.</red>"
+mission_started: "<green>Misión iniciada: <white>{0}</white> <gray>el progreso ahora cuenta.</gray>"
+mission_stopped: "<yellow>Misión pausada: <white>{0}</white></yellow>"
+mission_completed: "<green>¡Misión completada! <white>{0}</white></green>"
+mission_progress: "<gray>Progreso: <white>{0}</white></gray>"
+mission_locked: "<red>🔒 Bloqueada</red> <gray>· antes: </gray><white>{0}</white>"
+mission_rewards: "<gray>Recompensas:</gray> <gold>{0}</gold> <dark_gray>·</dark_gray> <green>{1} niveles</green>"
+mission_unlocked: "<green>Desbloqueado:</green> <white>{0}</white>"
+
+# --- Estadísticas ---
+stats_title: "<bold>Estadísticas de crafteo</bold>"
+stats_total: "<gray>Total de crafts: </gray><white>{0}</white>"
+stats_daily: "<gray>Hoy (día {0}): </gray><white>{1}</white>"
+stats_favorites: "<gray>Tus crafts favoritos:</gray>"
+
+# --- Economía ---
+economy_vault: "<gray>Vault:</gray> <green>conectado</green>"
+economy_no_vault: "<gray>Vault:</gray> <red>no disponible</red>"
+economy_money_check: "<gray>Comprobación de saldo:</gray> <green>sí</green>"
+economy_money_no_check: "<gray>Comprobación de saldo:</gray> <red>no</red>"
+economy_total_cost: "<gray>Dinero total exigido:</gray> <white>{0}</white> <gray>(no se cobra)</gray>"
+economy_cooldowns: "<gray>Crafts con cooldown:</gray> <white>{0}</white>"
+
+# --- Validación ---
+validate_title: "<bold>Validación de crafts</bold>"
+validate_total: "<gray>Total: </gray><white>{0}</white>"
+validate_valid: "<green>✔ Válidos:</green> <white>{0}</white>"
+validate_invalid: "<red>✘ Inválidos:</red> <white>{0}</white>"
+validate_all_valid: "<gray>Todos los crafts funcionan en la mesa de crafteo.</gray>"
+validate_clean_empty: "<gray>No hay crafts vacíos que limpiar.</gray>"
+validate_cleaned: "<green>Limpiados <white>{0}</white><green> crafts vacíos: <white>{1}</white>"
+
+# --- Ítems personalizados ---
+items_not_available: "<red>No hay plugins de ítems personalizados instalados o su API no está disponible.</red>"
+items_title: "<bold>Ítems personalizados</bold> <gray>({0})</gray>"
+items_none: "<gray>No hay ítems que coincidan con el filtro.</gray>"
+items_more: "<gray>... y <white>{0}</white> más. Afina con <white>/vc items <texto></white><gray>.</gray>"
+
+# --- Errors ---
+error_player_only: "<red>Este comando solo puede usarse en el juego.</red>"
+error_craft_invalid: "<red>El craft no es válido: <white>{0}</white></red>"
+error_mission_invalid: "<red>La misión '<white>{0}</white>' no existe en missions.yml.</red>"
+error_craft_exists: "<red>Ya existe un craft con ese nombre: <white>{0}</white>.</red>"
+error_craft_not_found: "<red>Craft no encontrado: <white>{0}</white>.</red>"
+error_invalid_name: "<red>Nombre inválido. Usa letras, números o guiones.</red>"
+error_no_item_hand: "<red>No llevas ningún ítem en la mano.</red>"

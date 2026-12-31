@@ -1,0 +1,159 @@
+# ============================================================================
+# EFECTOS DE ENCANTAMIENTOS PERSONALIZADOS - ValhalaCraft
+# ============================================================================
+# Aquí puedes configurar cada efecto de encantamiento: probabilidad, duración,
+# amplificador, daño, reducción, cura, etc.
+# Cada efecto puede tener su propia configuración por nivel.
+#
+# Campos disponibles:
+#   enabled:        Si el efecto está activo (true/false)
+#   chance:         Probabilidad base por nivel (0.0 a 1.0)
+#   duration:       Duración en ticks (20 ticks = 1 segundo)
+#   amplifier:      Nivel del efecto de poción (0 = nivel 1)
+#   damage-bonus:   Daño extra por nivel
+#   armor-ignore:   "% de armadura ignorada por nivel (0.0 a 1.0)"
+#   heal-amount:    Corazones curados por nivel (solo vampiro)
+#   block-radius:   Radio de bloques para efectos de área (excavador)
+#   heal-percent:   "% de vida máxima curada (solo phoenix)"
+
+enchantment-effects:
+  # ---------------- ARMAS ----------------
+
+  vampiro:
+    enabled: true
+    chance: 1.0
+    heal-amount: 1.0
+
+  fuego:
+    enabled: true
+    chance: 0.25
+    duration: 40
+    amplifier: 0
+
+  rayo:
+    enabled: true
+    chance: 0.15
+    damage-bonus: 2.0
+
+  veneno:
+    enabled: true
+    chance: 0.25
+    duration: 60
+    amplifier: 0
+
+  escarcha:
+    enabled: true
+    chance: 0.30
+    duration: 40
+    amplifier: 1
+
+  aguijon:
+    enabled: true
+    chance: 1.0
+    damage-bonus: 2.5
+
+  cazador:
+    enabled: true
+    chance: 1.0
+    damage-bonus: 1.5
+
+  sagrado:
+    enabled: true
+    chance: 1.0
+    damage-bonus: 3.0
+
+  oscuridad:
+    enabled: true
+    chance: 0.25
+    duration: 40
+    amplifier: 0
+
+  veneno_oscuro:
+    enabled: true
+    chance: 0.20
+    duration: 100
+    amplifier: 1
+
+  afilado:
+    enabled: true
+    chance: 1.0
+    damage-bonus: 1.0
+
+  rompe_armadura:
+    enabled: true
+    chance: 1.0
+    armor-ignore: 0.05
+
+  retorno:
+    enabled: true
+    chance: 1.0
+
+  llama_eterna:
+    enabled: true
+    chance: 0.35
+    duration: 100
+
+  # ---------------- ARMADURA ----------------
+
+  coraza:
+    enabled: true
+    chance: 1.0
+
+  guardián:
+    enabled: true
+    chance: 1.0
+
+  ancla:
+    enabled: true
+    chance: 0.20
+
+  phoenix:
+    enabled: true
+    chance: 0.25
+    heal-percent: 0.5
+
+  profundidad:
+    enabled: true
+    chance: 1.0
+
+  # ---------------- HERRAMIENTAS ----------------
+
+  fortuna_minera:
+    enabled: true
+    chance: 0.20
+
+  excavador_3x3:
+    enabled: true
+    chance: 1.0
+    block-radius: 1
+
+  excavador_5x5:
+    enabled: true
+    chance: 1.0
+    block-radius: 2
+
+  pala_arena:
+    enabled: true
+    chance: 1.0
+
+  hacha_talador:
+    enabled: true
+    chance: 1.0
+
+  # ---------------- UTILIDAD ----------------
+
+  veloz:
+    enabled: true
+    chance: 1.0
+
+  protector:
+    enabled: true
+    chance: 1.0
+
+  lumínico:
+    enabled: true
+    chance: 1.0
+
+  tranquilo:
+    enabled: true
+    chance: 1.0

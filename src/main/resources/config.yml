@@ -1,0 +1,151 @@
+# ============================================================================
+# CONFIGURACIÓN DE VALHALACRAFT v1.1.1
+# Autor: zPaulinho
+# ============================================================================
+# Sistema de crafteos personalizados con GUI, misiones, pociones,
+# encantamientos personalizados y compatibilidad ItemsAdder/CraftEngine/Oraxen/Nexo.
+#
+# Los mensajes están en messages.yml (archivo separado).
+# Edita este archivo y usa /vc recargar para aplicar cambios
+# sin necesidad de reiniciar el servidor.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+# ECONOMÍA (economy)
+# Requiere Vault y un plugin de economía como EssentialsX.
+# ---------------------------------------------------------------------------
+economy:
+  # Si es false, NINGÚN craft cobra dinero por defecto.
+  # Cada craft individual puede activar su propio coste con mode: charge
+  # y coste: <cantidad> en su archivo YAML.
+  enabled: false
+
+# ---------------------------------------------------------------------------
+# REQUISITOS DE DESBLOQUEO (requirements)
+# No se gasta nada: solo se comprueba que el jugador tenga el dinero, nivel,
+# ítems, permiso o misión indicados.
+# ---------------------------------------------------------------------------
+requirements:
+  enabled: true
+  money:
+    enabled: true
+    default: 0
+  level:
+    enabled: true
+    default: 0
+  permission:
+    enabled: true
+    default: ""
+  items:
+    enabled: true
+  missions:
+    enabled: true
+    default: ""
+
+# ---------------------------------------------------------------------------
+# SISTEMA DE MISIONES (missions)
+# Ninguna misión se inicia por defecto. El jugador debe iniciarla con
+# /vc mision empezar <id>.
+# ---------------------------------------------------------------------------
+missions:
+  enabled: true
+  announce: false
+  playtime-seconds: 60
+  autosave-seconds: 120
+  hud:
+    enabled: true
+    update-ticks: 20
+    bars: 20
+    show-when-idle: true
+
+# ---------------------------------------------------------------------------
+# PAPELERA / DESHACER (undo-minutes)
+# ---------------------------------------------------------------------------
+undo-minutes: 5
+
+# ---------------------------------------------------------------------------
+# TIPOS DE RECETA SOPORTADOS
+# shaped, shapeless, furnace, smoker, blast_furnace, campfire,
+# stonecutter, smithing, smithing_trim, grindstone, brewing, crafter
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# MODO DE COSTE (mode) por craft
+# check  = solo comprueba requisitos (no cobra nada, comportamiento por defecto).
+# charge = cobra el coste del craft al completarse (dinero vía Vault).
+# Los requisitos nunca se consumen, solo se comprueban.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# LÍMITES DIARIOS Y STOCK (por craft, en su YAML)
+# daily-limit = usos máximos por jugador al día.
+# stock       = unidades máximas globales al día (servidor entero).
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# RESTRICCIONES POR MUNDO (worlds)
+# Lista de mundos donde se permite el craft. Vacío = todos los mundos.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# SONIDOS Y PARTÍCULAS (por craft, en su YAML)
+# sound  = nombre de sonido de Minecraft (ej: ENTITY_PLAYER_LEVELUP)
+# particle = nombre de partícula (ej: END_ROD)
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# PREFIJO (se usa también en messages.yml, aquí se sobreecribe si se quiere)
+# ---------------------------------------------------------------------------
+prefix: "<b><color:#00FF30>ValhalaCraft</color></b> <dark_gray>»</dark_gray> "
+
+# ---------------------------------------------------------------------------
+# PLUGINS EXTERNOS Y MENÚS (compatibilidad)
+# ---------------------------------------------------------------------------
+external:
+  enable-external-menus: true
+  enable-external-api: true
+
+# ---------------------------------------------------------------------------
+# ESTADÍSTICAS (stats)
+# ---------------------------------------------------------------------------
+stats:
+  enabled: true
+  persist: true
+
+# ---------------------------------------------------------------------------
+# ENCANTAMIENTOS PERSONALIZADOS (custom-enchantments)
+# ---------------------------------------------------------------------------
+custom-enchantments:
+  enabled: true
+  # Mostrar línea de lore ✦ en los ítems encantados
+  show-lore: true
+  # Nivel máximo global para cualquier encantamiento (1-20)
+  global-max-level: 20
+
+# ---------------------------------------------------------------------------
+# INTERFAZ DE USUARIO (gui)
+# ---------------------------------------------------------------------------
+gui:
+  # Tamaño del editor de crafts (45 = 5 líneas, 54 = 6 líneas)
+  size: 45
+  # Mostrar lugar de ayuda en el editor
+  show-help: true
+  # Sonido al guardar un craft
+  save-sound: "ENTITY_PLAYER_LEVELUP"
+  # Sonido al borrar un craft
+  delete-sound: "ENTITY_ITEM_BREAK"
+
+# ---------------------------------------------------------------------------
+# MENSAJES (se cargan desde messages.yml, aquí solo el prefijo global)
+# ---------------------------------------------------------------------------
+messages:
+  prefix-enabled: true
+
+# ---------------------------------------------------------------------------
+# DEPURACIÓN (debug)
+# ---------------------------------------------------------------------------
+debug:
+  enabled: false
+  log-craft-events: false
+  log-mission-events: false
+  log-enchant-events: false

@@ -4,6 +4,7 @@ import com.valhala.craft.ValhalaCraftPlugin;
 import com.valhala.craft.listener.CraftListener;
 import com.valhala.craft.manager.CraftManager;
 import com.valhala.craft.model.CraftRecipe;
+import com.valhala.craft.model.ItemResult;
 import com.valhala.craft.util.Feedback;
 import com.valhala.craft.util.Text;
 import net.kyori.adventure.text.Component;
@@ -600,7 +601,7 @@ public class CraftGUI {
         }
 
         // Resultado
-        CraftRecipe.ItemResult itemResult = new CraftRecipe.ItemResult();
+        ItemResult itemResult = new ItemResult();
         itemResult.material = CraftRecipe.materialId(resultItem);
         itemResult.amount = Math.max(1, Math.min(64, resultItem.getAmount()));
         ItemMeta meta = resultItem.getItemMeta();

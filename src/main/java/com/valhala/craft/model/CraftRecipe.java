@@ -3,6 +3,8 @@ package com.valhala.craft.model;
 import com.valhala.craft.ValhalaCraftPlugin;
 import com.valhala.craft.integration.CustomEnchantments;
 import com.valhala.craft.integration.CustomItems;
+import com.valhala.craft.model.ItemResult;
+import com.valhala.craft.recipe.handler.CraftTypeHandlerRegistry;
 import com.valhala.craft.util.ItemCodec;
 import com.valhala.craft.util.Text;
 import net.kyori.adventure.text.Component;
@@ -13,18 +15,9 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.inventory.BlastingRecipe;
-import org.bukkit.inventory.CampfireRecipe;
-import org.bukkit.inventory.FurnaceRecipe;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.RecipeChoice;
-import org.bukkit.inventory.ShapedRecipe;
-import org.bukkit.inventory.ShapelessRecipe;
-import org.bukkit.inventory.SmithingTransformRecipe;
-import org.bukkit.inventory.SmithingTrimRecipe;
-import org.bukkit.inventory.SmokingRecipe;
-import org.bukkit.inventory.StonecuttingRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -366,109 +359,8 @@ public class CraftRecipe {
             recipe.cooldown = asInt(data.get("cooldown"), 0);
             recipe.requirements = CraftRequirements.load(data.get("requirements"));
 
-            // Ingredientes según el tipo de receta
-            if (isSingleInput(recipe.type)) {
-                ItemStack single = toItemStack(data.get("input"));
-                if (single == null) {
-                    single = firstIngredient(data.get("ingredients"));
-                }
-                recipe.input = single;
-                if (single != null) {
-                    recipe.ingredients.put('A', single);
-                }
-                recipe.experience = asFloat(data.get("experience"), 0.1f);
-                recipe.cookTime = asInt(data.get("cook-time"), defaultCookTime(recipe.type));
-            } else if (isSmithing(recipe.type)) {
-                recipe.smithingTemplate = toItemStack(data.get("template"));
-                recipe.smithingBase = toItemStack(data.get("base"));
-                recipe.smithingAddition = toItemStack(data.get("addition"));
-                if (recipe.smithingTemplate != null) {
-                    recipe.ingredients.put('T', recipe.smithingTemplate);
-                }
-                if (recipe.smithingBase != null) {
-                    recipe.ingredients.put('B', recipe.smithingBase);
-                }
-                if (recipe.smithingAddition != null) {
-                    recipe.ingredients.put('A', recipe.smithingAddition);
-                }
-            } else if (isGrindstone(recipe.type)) {
-                recipe.grindstoneUpper = toItemStack(data.get("upper"));
-                recipe.grindstoneLower = toItemStack(data.get("lower"));
-                if (recipe.grindstoneUpper != null) {
-                    recipe.ingredients.put('U', recipe.grindstoneUpper);
-                }
-                if (recipe.grindstoneLower != null) {
-                    recipe.ingredients.put('L', recipe.grindstoneLower);
-                }
-            } else if (isBrewing(recipe.type)) {
-                Object rawBase = data.get("base");
-                String basePotionType = null;
-                if (rawBase instanceof Map<?, ?> baseMap) {
-                    Object potion = baseMap.get("potion");
-                    if (potion != null) {
-                        basePotionType = String.valueOf(potion);
-                    }
-                } else if (rawBase instanceof String baseString) {
-                    int colon = baseString.indexOf(':');
-                    if (colon > 0) {
-                        TryPotion tryPotion = TryPotion.parse(baseString.substring(colon + 1));
-                        if (tryPotion != null && isPotionMaterial(baseString.substring(0, colon))) {
-                            basePotionType = tryPotion.name();
-                        }
-                    }
-                }
-                recipe.brewingBase = toItemStack(rawBase);
-                if (recipe.brewingBase != null && basePotionType != null) {
-                    applyBasePotion(recipe.brewingBase, basePotionType);
-                    recipe.brewingBaseExact = true;
-                } else if (recipe.brewingBase != null) {
-                    // POTION a secas = cualquier poción de ese material; el resto es exacto.
-                    recipe.brewingBaseExact = !isPotionMaterial(recipe.brewingBase.getType().name())
-                            || rawBase instanceof Map<?, ?> map && map.get("potion") != null;
-                }
-                recipe.brewingIngredient = toItemStack(data.get("ingredient"));
-                if (recipe.brewingIngredient == null) {
-                    recipe.brewingIngredient = toItemStack(data.get("ingredients"));
-                }
-                if (recipe.brewingBase != null) {
-                    recipe.ingredients.put('B', recipe.brewingBase);
-                }
-                if (recipe.brewingIngredient != null) {
-                    recipe.ingredients.put('A', recipe.brewingIngredient);
-                }
-                recipe.cookTime = asInt(data.get("cook-time"), 200);
-            } else if ("shaped".equals(recipe.type)) {
-                @SuppressWarnings("unchecked")
-                List<String> shape = (List<String>) data.get("shape");
-                recipe.shape = shape != null ? shape : new ArrayList<>();
-
-                @SuppressWarnings("unchecked")
-                Map<?, ?> rawIngredients = (Map<?, ?>) data.get("ingredients");
-                if (rawIngredients != null) {
-                    for (Map.Entry<?, ?> entry : rawIngredients.entrySet()) {
-                        char symbol = String.valueOf(entry.getKey()).charAt(0);
-                        ItemStack item = toItemStack(entry.getValue());
-                        if (item != null) {
-                            recipe.ingredients.put(symbol, item);
-                        }
-                    }
-                }
-            } else {
-                // Shapeless: ingredients es una lista
-                @SuppressWarnings("unchecked")
-                List<?> rawList = (List<?>) data.get("ingredients");
-                if (rawList != null) {
-                    int i = 0;
-                    for (Object obj : rawList) {
-                        ItemStack item = toItemStack(obj);
-                        if (item != null) {
-                            char symbol = (char) ('A' + i);
-                            recipe.ingredients.put(symbol, item);
-                            i++;
-                        }
-                    }
-                }
-            }
+            // Ingredientes según el tipo de receta (delegado al handler)
+            CraftTypeHandlerRegistry.get(recipe).loadIngredients(recipe, data);
 
             return recipe;
         }
@@ -489,7 +381,7 @@ public class CraftRecipe {
         return result;
     }
 
-    private static List<String> parseEffectList(Object raw) {
+    public static List<String> parseEffectList(Object raw) {
         List<String> effects = new ArrayList<>();
         if (raw == null) {
             return effects;
@@ -546,7 +438,7 @@ public class CraftRecipe {
     /**
      * Construye un ItemStack a partir de una entrada de ingrediente.
      */
-    private static ItemStack toItemStack(Object raw) {
+    public static ItemStack toItemStack(Object raw) {
         if (raw == null) {
             return null;
         }
@@ -610,7 +502,7 @@ public class CraftRecipe {
         return item;
     }
 
-    private static void applyMeta(ItemMeta meta, String name, List<?> lore, Object rawEnchants,
+    public static void applyMeta(ItemMeta meta, String name, List<?> lore, Object rawEnchants,
                                   Object rawCustomEnchants, String potionType, List<?> effects,
                                   String color, boolean glow) {
         if (name != null && !name.isBlank()) {
@@ -654,7 +546,7 @@ public class CraftRecipe {
     }
 
     /** Aplica la poción base a un ítem (para el ingrediente base de brewing). */
-    private static void applyBasePotion(ItemStack item, String potionType) {
+    public static void applyBasePotion(ItemStack item, String potionType) {
         ItemMeta meta = item.getItemMeta();
         if (meta instanceof PotionMeta potionMeta) {
             potionMeta.setBasePotionType(parsePotionType(potionType));
@@ -662,8 +554,8 @@ public class CraftRecipe {
         }
     }
 
-    private record TryPotion(String name) {
-        static TryPotion parse(String raw) {
+    public static record TryPotion(String name) {
+        public static TryPotion parse(String raw) {
             if (raw == null || raw.isBlank()) {
                 return null;
             }
@@ -705,7 +597,7 @@ public class CraftRecipe {
         }
     }
 
-    private static PotionEffect parseEffect(Object raw) {
+    public static PotionEffect parseEffect(Object raw) {
         if (raw == null) {
             return null;
         }
@@ -795,7 +687,7 @@ public class CraftRecipe {
      * Acepta encantamientos en formato mapa ({@code DAMAGE_ALL: 5}) o lista
      * ({@code - DAMAGE_ALL:5} / {@code - DAMAGE_ALL: 5}).
      */
-    private static Map<String, Integer> parseEnchantments(Object raw) {
+    public static Map<String, Integer> parseEnchantments(Object raw) {
         Map<String, Integer> result = new LinkedHashMap<>();
         if (raw == null) {
             return result;
@@ -928,51 +820,25 @@ public class CraftRecipe {
         }
         data.put("result", resultData);
 
-        if (isSingleInput(saveType)) {
-            data.put("input", serializeItem(input));
-            if (!"stonecutter".equals(saveType)) {
-                data.put("experience", experience);
-                data.put("cook-time", cookTime);
-            }
-        } else if (isSmithing(saveType)) {
-            data.put("template", serializeItem(smithingTemplate));
-            data.put("base", serializeItem(smithingBase));
-            data.put("addition", serializeItem(smithingAddition));
-        } else if (isGrindstone(saveType)) {
-            data.put("upper", serializeItem(grindstoneUpper));
-            data.put("lower", serializeItem(grindstoneLower));
-        } else if (isBrewing(saveType)) {
-            data.put("base", serializeBrewingBase());
-            data.put("ingredient", serializeItem(brewingIngredient));
-            data.put("cook-time", cookTime);
-        } else if ("shaped".equals(saveType)) {
-            data.put("shape", shape);
-            Map<String, Object> ingredientsData = new LinkedHashMap<>();
-            for (Map.Entry<Character, ItemStack> entry : ingredients.entrySet()) {
-                ingredientsData.put(String.valueOf(entry.getKey()), serializeItem(entry.getValue()));
-            }
-            data.put("ingredients", ingredientsData);
-        } else {
-            List<Object> ingredientsList = new ArrayList<>();
-            for (ItemStack item : ingredients.values()) {
-                ingredientsList.add(serializeItem(item));
-            }
-            data.put("ingredients", ingredientsList);
-        }
+        // Ingredientes según el tipo de receta (delegado al handler)
+        CraftTypeHandlerRegistry.get(this).saveIngredients(this, data);
 
         try (OutputStreamWriter fos = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             yaml.dump(data, fos);
         }
     }
 
-    private Object serializeBrewingBase() {
-        if (brewingBase == null) {
+    /**
+     * Serializa la base de alquimia de una receta (público para los handlers).
+     */
+    public static Object serializeBrewingBase(CraftRecipe recipe) {
+        if (recipe.brewingBase == null) {
             return "POTION";
         }
-        if (!brewingBaseExact && isPotionMaterial(brewingBase.getType().name())) {
-            return brewingBase.getType().name();
+        if (!recipe.brewingBaseExact && isPotionMaterial(recipe.brewingBase.getType().name())) {
+            return recipe.brewingBase.getType().name();
         }
-        return serializeItem(brewingBase);
+        return serializeItem(recipe.brewingBase);
     }
 
     // --- Convertir a Recipe de Bukkit ---
@@ -983,101 +849,11 @@ public class CraftRecipe {
      * @return {@code null} si es válido, o el motivo del error.
      */
     public String validate() {
-        String recipeType = normalizeType(type);
-        if (result == null) {
-            return "Falta el item de resultado.";
+        if (result == null || !result.isValid()) {
+            String error = result.validate();
+            return error != null ? error : "Falta el item de resultado.";
         }
-        if (!isKnownMaterial(result.material)) {
-            return "El material del resultado no es válido: " + result.material;
-        }
-        if (result.amount < 1 || result.amount > 64) {
-            return "La cantidad del resultado debe estar entre 1 y 64.";
-        }
-        for (String enchantId : result.customEnchantments.keySet()) {
-            if (!CustomEnchantments.exists(enchantId)) {
-                return "Encantamiento personalizado desconocido: " + enchantId;
-            }
-        }
-        for (String effect : result.effects) {
-            if (parseEffect(effect) == null) {
-                return "Efecto de poción inválido: " + effect;
-            }
-        }
-        if (isSingleInput(recipeType)) {
-            if (input == null) {
-                return "Falta el ingrediente de entrada.";
-            }
-            if (cookTime <= 0) {
-                return "El tiempo de cocción debe ser mayor que 0.";
-            }
-            return null;
-        }
-        if (isSmithing(recipeType)) {
-            if (smithingTemplate == null) {
-                return "Falta la plantilla (template) de forja.";
-            }
-            if (smithingBase == null) {
-                return "Falta el ítem base de forja.";
-            }
-            if (smithingAddition == null) {
-                return "Falta el aditivo (addition) de forja.";
-            }
-            return null;
-        }
-        if (isGrindstone(recipeType)) {
-            if (grindstoneUpper == null) {
-                return "Falta el ítem superior (upper) de la afiladora.";
-            }
-            if (grindstoneLower == null) {
-                return "Falta el ítem inferior (lower) de la afiladora.";
-            }
-            return null;
-        }
-        if (isBrewing(recipeType)) {
-            if (brewingBase == null) {
-                return "Falta la poción base (base) de la receta de alquimia.";
-            }
-            if (!isPotionMaterial(brewingBase.getType().name())) {
-                return "La base de alquimia debe ser POTION, SPLASH_POTION o LINGERING_POTION.";
-            }
-            if (brewingIngredient == null) {
-                return "Falta el ingrediente de la receta de alquimia.";
-            }
-            if (!isPotionMaterial(result.material)) {
-                return "El resultado de alquimia debe ser POTION, SPLASH_POTION o LINGERING_POTION.";
-            }
-            if (cookTime <= 0) {
-                return "El tiempo de alquimia debe ser mayor que 0.";
-            }
-            return null;
-        }
-
-        if (ingredients == null || ingredients.isEmpty()) {
-            return "Coloca al menos un ingrediente en la cuadrícula 3x3.";
-        }
-
-        if ("shaped".equals(recipeType)) {
-            if (shape == null || shape.isEmpty()) {
-                return "El patrón (shape) está vacío.";
-            }
-            if (shape.size() > 3) {
-                return "El patrón no puede tener más de 3 filas.";
-            }
-            for (String row : shape) {
-                if (row == null || row.isEmpty() || row.length() > 3) {
-                    return "Cada fila del patrón debe tener entre 1 y 3 caracteres.";
-                }
-                for (char symbol : row.toCharArray()) {
-                    if (symbol != ' ' && !ingredients.containsKey(symbol)) {
-                        return "Falta el ingrediente para el símbolo '" + symbol + "'.";
-                    }
-                }
-            }
-        } else if (ingredients.size() > 9) {
-            return "Una receta sin forma (shapeless) admite como máximo 9 ingredientes.";
-        }
-
-        return null;
+        return CraftTypeHandlerRegistry.get(this).validate(this);
     }
 
     public boolean isValid() {
@@ -1125,50 +901,7 @@ public class CraftRecipe {
         if (error != null) {
             throw new IllegalArgumentException(error);
         }
-
-        ItemStack resultItem = result.toItemStack();
-        String recipeType = normalizeType(type);
-
-        switch (recipeType) {
-            case "furnace" -> {
-                return new FurnaceRecipe(key, resultItem, choiceFor(input), experience, cookTime);
-            }
-            case "smoker" -> {
-                return new SmokingRecipe(key, resultItem, choiceFor(input), experience, cookTime);
-            }
-            case "blast_furnace" -> {
-                return new BlastingRecipe(key, resultItem, choiceFor(input), experience, cookTime);
-            }
-            case "campfire" -> {
-                return new CampfireRecipe(key, resultItem, choiceFor(input), experience, cookTime);
-            }
-            case "stonecutter" -> {
-                return new StonecuttingRecipe(key, resultItem, choiceFor(input));
-            }
-            case "smithing" -> {
-                return new SmithingTransformRecipe(key, resultItem,
-                        choiceFor(smithingTemplate), choiceFor(smithingBase), choiceFor(smithingAddition));
-            }
-            case "smithing_trim" -> {
-                return new SmithingTrimRecipe(key,
-                        choiceFor(smithingTemplate), choiceFor(smithingBase), choiceFor(smithingAddition));
-            }
-            case "shapeless" -> {
-                ShapelessRecipe recipe = new ShapelessRecipe(key, resultItem);
-                for (ItemStack item : ingredients.values()) {
-                    recipe.addIngredient(choiceFor(item));
-                }
-                return recipe;
-            }
-            default -> {
-                ShapedRecipe recipe = new ShapedRecipe(key, resultItem);
-                recipe.shape(shape.toArray(new String[0]));
-                for (Map.Entry<Character, ItemStack> entry : ingredients.entrySet()) {
-                    recipe.setIngredient(entry.getKey(), choiceFor(entry.getValue()));
-                }
-                return recipe;
-            }
-        }
+        return CraftTypeHandlerRegistry.get(this).toBukkitRecipe(this, key);
     }
 
     /**
@@ -1332,7 +1065,7 @@ public class CraftRecipe {
         };
     }
 
-    private static ItemStack firstIngredient(Object raw) {
+    public static ItemStack firstIngredient(Object raw) {
         if (raw instanceof Map<?, ?> map) {
             for (Object value : map.values()) {
                 ItemStack item = toItemStack(value);
@@ -1351,7 +1084,7 @@ public class CraftRecipe {
         return null;
     }
 
-    private static List<String> stringList(Object raw) {
+    public static List<String> stringList(Object raw) {
         List<String> result = new ArrayList<>();
         if (raw instanceof Iterable<?> iterable) {
             for (Object entry : iterable) {
@@ -1365,7 +1098,7 @@ public class CraftRecipe {
         return result;
     }
 
-    private static boolean asBoolean(Object value, boolean fallback) {
+    public static boolean asBoolean(Object value, boolean fallback) {
         if (value instanceof Boolean bool) {
             return bool;
         }
@@ -1395,7 +1128,7 @@ public class CraftRecipe {
         }
     }
 
-    private static int asInt(Object value, int fallback) {
+    public static int asInt(Object value, int fallback) {
         if (value instanceof Number number) {
             return number.intValue();
         }
@@ -1406,7 +1139,7 @@ public class CraftRecipe {
         }
     }
 
-    private static Map<String, Object> serializeItem(ItemStack item) {
+    public static Map<String, Object> serializeItem(ItemStack item) {
         Map<String, Object> itemData = new LinkedHashMap<>();
         if (item == null) {
             itemData.put("material", "STONE");
@@ -1574,51 +1307,4 @@ public class CraftRecipe {
         return item.getType().name();
     }
 
-    // --- Clases internas ---
-
-    public static class ItemResult {
-        public String material = "STONE";
-        public int amount = 1;
-        public String name;
-        public List<String> lore = new ArrayList<>();
-        public Map<String, Integer> enchantments = new LinkedHashMap<>();
-        public Map<String, Integer> customEnchantments = new LinkedHashMap<>();
-        public String potionType;
-        public List<String> effects = new ArrayList<>();
-        public String color;
-        public boolean glow;
-
-        public ItemResult copy() {
-            ItemResult copy = new ItemResult();
-            copy.material = material;
-            copy.amount = amount;
-            copy.name = name;
-            copy.lore = new ArrayList<>(lore);
-            copy.enchantments = new LinkedHashMap<>(enchantments);
-            copy.customEnchantments = new LinkedHashMap<>(customEnchantments);
-            copy.potionType = potionType;
-            copy.effects = new ArrayList<>(effects);
-            copy.color = color;
-            copy.glow = glow;
-            return copy;
-        }
-
-        public ItemStack toItemStack() {
-            ItemStack item = buildItem(this.material, amount);
-            if (item == null) {
-                item = new ItemStack(Material.STONE, Math.max(1, amount));
-            }
-            ItemMeta meta = item.getItemMeta();
-            if (meta == null) {
-                return item;
-            }
-            applyMeta(meta, name, lore, enchantments, customEnchantments,
-                    potionType, new ArrayList<>(effects), color, glow);
-            item.setItemMeta(meta);
-            if (!customEnchantments.isEmpty()) {
-                CustomEnchantments.applyAll(item, customEnchantments);
-            }
-            return item;
-        }
-    }
 }

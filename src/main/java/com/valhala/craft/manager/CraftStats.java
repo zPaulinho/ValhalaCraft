@@ -30,6 +30,8 @@ public class CraftStats {
     private final Map<UUID, Map<String, Integer>> total = new HashMap<>();
     private final Map<UUID, Map<String, Integer>> daily = new HashMap<>();
     private final Map<String, Integer> dailyStock = new HashMap<>();
+    /** Dinero gastado por jugador y craft (para tablas de clasificación). */
+    private final Map<UUID, Map<String, Double>> moneySpent = new HashMap<>();
     private String day = LocalDate.now().toString();
     private boolean dirty;
 
@@ -55,6 +57,30 @@ public class CraftStats {
         if (stockSection != null) {
             for (String id : stockSection.getKeys(false)) {
                 dailyStock.put(id.toLowerCase(), stockSection.getInt(id, 0));
+            }
+        }
+        moneySpent.clear();
+        ConfigurationSection moneySection = yaml.getConfigurationSection("money-spent");
+        if (moneySection != null) {
+            for (String rawUuid : moneySection.getKeys(false)) {
+                try {
+                    UUID uuid = UUID.fromString(rawUuid);
+                    ConfigurationSection section = moneySection.getConfigurationSection(rawUuid);
+                    if (section == null) {
+                        continue;
+                    }
+                    Map<String, Double> values = new HashMap<>();
+                    for (String id : section.getKeys(false)) {
+                        double amount = section.getDouble(id, 0);
+                        if (amount > 0) {
+                            values.put(id.toLowerCase(), amount);
+                        }
+                    }
+                    if (!values.isEmpty()) {
+                        moneySpent.put(uuid, values);
+                    }
+                } catch (IllegalArgumentException ignored) {
+                }
             }
         }
     }
@@ -239,6 +265,7 @@ public class CraftStats {
         yaml.set("day", day);
         writePlayerSection(yaml, "total", total);
         writePlayerSection(yaml, "daily", daily);
+        writeMoneySection(yaml, "money-spent", moneySpent);
         for (Map.Entry<String, Integer> entry : dailyStock.entrySet()) {
             if (entry.getValue() > 0) {
                 yaml.set("stock." + entry.getKey(), entry.getValue());
@@ -266,5 +293,41 @@ public class CraftStats {
                 }
             }
         }
+    }
+
+    private void writeMoneySection(YamlConfiguration yaml, String root,
+                                   Map<UUID, Map<String, Double>> source) {
+        for (Map.Entry<UUID, Map<String, Double>> playerEntry : source.entrySet()) {
+            for (Map.Entry<String, Double> craftEntry : playerEntry.getValue().entrySet()) {
+                if (craftEntry.getValue() > 0) {
+                    yaml.set(root + "." + playerEntry.getKey() + "." + craftEntry.getKey(),
+                            craftEntry.getValue());
+                }
+            }
+        }
+    }
+
+    /** Número total de crafteos realizados por un jugador para un craft específico. */
+    public int playerCraftCount(Player player, String craftId) {
+        return totalCount(player, craftId);
+    }
+
+    /** Dinero total gastado por un jugador en un craft específico. */
+    public double playerMoneySpent(Player player, String craftId) {
+        if (player == null || craftId == null) {
+            return 0;
+        }
+        return moneySpent.getOrDefault(player.getUniqueId(), Map.of())
+                .getOrDefault(craftId.toLowerCase(), 0.0);
+    }
+
+    /** Registra dinero gastado por un jugador en un craft. */
+    public void addMoneySpent(Player player, String craftId, double amount) {
+        if (player == null || craftId == null || amount <= 0) {
+            return;
+        }
+        moneySpent.computeIfAbsent(player.getUniqueId(), key -> new HashMap<>())
+                .merge(craftId.toLowerCase(), amount, Double::sum);
+        dirty = true;
     }
 }

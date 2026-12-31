@@ -14,6 +14,8 @@ import com.valhala.craft.manager.CraftStats;
 import com.valhala.craft.manager.MissionHud;
 import com.valhala.craft.manager.MissionManager;
 import com.valhala.craft.manager.CraftManager;
+import com.valhala.craft.integration.CurrencyManager;
+import com.valhala.craft.manager.StatsLeaderboard;
 import com.valhala.craft.util.GuiTheme;
 import com.valhala.craft.util.Messages;
 import com.valhala.craft.util.Text;
@@ -53,6 +55,8 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
     private BukkitTask autosaveTask;
     private ValhalaCraftExpansion placeholderExpansion;
     private GuiTheme guiTheme;
+    private CurrencyManager currencyManager;
+    private StatsLeaderboard statsLeaderboard;
 
     @Override
     public void onEnable() {
@@ -64,6 +68,8 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
         saveResource("messages/messages_en.yml", false);
         saveResource("gui.yml", false);
         guiTheme = GuiTheme.load(this);
+        currencyManager = CurrencyManager.load(this);
+        statsLeaderboard = new StatsLeaderboard(this);
 
         craftManager = new CraftManager(this);
         stats = new CraftStats(this);
@@ -261,6 +267,16 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
     /** Tema de colores de la GUI cargado desde gui.yml. */
     public GuiTheme guiTheme() {
         return guiTheme;
+    }
+
+    /** Gestor de múltiples monedas cargado desde config.yml. */
+    public CurrencyManager getCurrencyManager() {
+        return currencyManager;
+    }
+
+    /** Tablas de clasificación globales de crafteo. */
+    public StatsLeaderboard getStatsLeaderboard() {
+        return statsLeaderboard;
     }
 
     /** Componente con el nombre del plugin en el color del plugin. */

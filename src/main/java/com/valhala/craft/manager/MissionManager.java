@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
@@ -98,6 +99,13 @@ public class MissionManager {
             for (String required : requiredList) {
                 if (required != null && !required.isBlank()) {
                     definition.requires.add(required.trim().toLowerCase(Locale.ROOT));
+                }
+            }
+            // Recompensas aleatorias: al completar, se elige una al azar de la lista
+            List<String> randomRewards = section.getStringList("random-rewards");
+            for (String reward : randomRewards) {
+                if (reward != null && !reward.isBlank()) {
+                    definition.randomRewards.add(reward.trim());
                 }
             }
             definitions.put(definition.id, definition);
@@ -491,16 +499,30 @@ public class MissionManager {
                     "  <green>+</green><white>" + definition.rewardXp + "</white>"
                             + " <gray>niveles de recompensa.</gray>"));
         }
-        for (String raw : definition.rewardItems) {
-            ItemStack item = parseRewardItem(raw);
-            if (item == null) {
-                continue;
+        // Recompensa aleatoria: si hay random-rewards, se elige una al azar
+        String randomReward = definition.getRandomReward();
+        if (randomReward != null) {
+            ItemStack item = parseRewardItem(randomReward);
+            if (item != null) {
+                var leftover = player.getInventory().addItem(item);
+                leftover.values().forEach(stack ->
+                        player.getWorld().dropItemNaturally(player.getLocation(), stack));
+                player.sendMessage(Text.deserialize(
+                        "  <green>+</green><white>" + item.getType().name() + " x" + item.getAmount()
+                                + "</white> <gray>(recompensa aleatoria)</gray>"));
             }
-            var leftover = player.getInventory().addItem(item);
-            leftover.values().forEach(stack ->
-                    player.getWorld().dropItemNaturally(player.getLocation(), stack));
-            player.sendMessage(Text.deserialize(
-                    "  <green>+</green><white>" + item.getType().name() + " x" + item.getAmount() + "</white>"));
+        } else {
+            for (String raw : definition.rewardItems) {
+                ItemStack item = parseRewardItem(raw);
+                if (item == null) {
+                    continue;
+                }
+                var leftover = player.getInventory().addItem(item);
+                leftover.values().forEach(stack ->
+                        player.getWorld().dropItemNaturally(player.getLocation(), stack));
+                player.sendMessage(Text.deserialize(
+                        "  <green>+</green><white>" + item.getType().name() + " x" + item.getAmount() + "</white>"));
+            }
         }
         for (String command : definition.rewardCommands) {
             String parsed = command.replace("%player%", player.getName());
@@ -711,6 +733,8 @@ public class MissionManager {
         private int rewardXp;
         private List<String> rewardItems = new ArrayList<>();
         private List<String> rewardCommands = new ArrayList<>();
+        /** Recompensas aleatorias: al completar, se elige una al azar de la lista. */
+        private final List<String> randomRewards = new ArrayList<>();
         private final List<String> requires = new ArrayList<>();
 
         MissionDefinition(String id) {
@@ -771,6 +795,19 @@ public class MissionManager {
 
         public List<String> getRewardCommands() {
             return Collections.unmodifiableList(rewardCommands);
+        }
+
+        /** Recompensas aleatorias: al completar la misión, se elige una al azar. */
+        public List<String> getRandomRewards() {
+            return Collections.unmodifiableList(randomRewards);
+        }
+
+        /** Devuelve una recompensa aleatoria de la lista, o null si está vacía. */
+        public String getRandomReward() {
+            if (randomRewards.isEmpty()) {
+                return null;
+            }
+            return randomRewards.get(new Random().nextInt(randomRewards.size()));
         }
 
         public List<String> getRequires() {

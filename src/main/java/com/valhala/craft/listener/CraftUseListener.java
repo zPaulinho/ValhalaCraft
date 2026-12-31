@@ -1,6 +1,7 @@
 package com.valhala.craft.listener;
 
 import com.valhala.craft.ValhalaCraftPlugin;
+import com.valhala.craft.integration.CurrencyManager;
 import com.valhala.craft.integration.EconomyHook;
 import com.valhala.craft.integration.RequirementChecker;
 import com.valhala.craft.manager.CraftStats;
@@ -105,11 +106,37 @@ public class CraftUseListener implements Listener {
             return;
         }
 
-        // Modo cobro: descontar el coste del craft
-        if (!RequirementChecker.charge(plugin, player, craft)) {
-            event.setCancelled(true);
-            notifyOnce(player, id, "<red>No tienes suficiente dinero para pagar el coste.</red>");
-            return;
+        // Modo cobro: descontar el coste del craft con descuento e impuesto
+        if (craft.isChargeMode() && craft.getCost() > 0) {
+            double[] costs = RequirementChecker.calculateFinalCost(plugin, player, craft);
+            double playerCost = costs[0];
+            double taxAmount = costs[1];
+
+            if (!plugin.getCurrencyManager().has(player, "vault", playerCost)) {
+                event.setCancelled(true);
+                notifyOnce(player, id, "<red>No tienes suficiente dinero para pagar el coste.</red>");
+                return;
+            }
+            if (!plugin.getCurrencyManager().withdraw(player, "vault", playerCost)) {
+                event.setCancelled(true);
+                notifyOnce(player, id, "<red>No se pudo cobrar el coste del craft.</red>");
+                return;
+            }
+            // Depositar el impuesto en una cuenta del servidor (si está configurado)
+            String taxRecipient = plugin.getConfig().getString("economy.tax-recipient", "");
+            if (taxAmount > 0 && !taxRecipient.isBlank()) {
+                plugin.logInfo("Impuesto de " + taxAmount + " recogido para el servidor");
+            }
+
+            // Consumir ítems configurados como consumables
+            if (!RequirementChecker.consumeItems(plugin, player, craft)) {
+                event.setCancelled(true);
+                notifyOnce(player, id, "<red>No tienes los ítems necesarios para completar el craft.</red>");
+                return;
+            }
+
+            // Registrar dinero gastado en estadísticas
+            plugin.getStats().addMoneySpent(player, craft.getId(), playerCost);
         }
 
         plugin.getCooldowns().mark(player, craft);
@@ -160,10 +187,33 @@ public class CraftUseListener implements Listener {
             return;
         }
 
-        if (!RequirementChecker.charge(plugin, player, craft)) {
-            event.setCancelled(true);
-            notifyOnce(player, craft.getId(), "<red>No tienes suficiente dinero para pagar el coste.</red>");
-            return;
+        // Modo cobro con descuento e impuesto
+        if (craft.isChargeMode() && craft.getCost() > 0) {
+            double[] costs = RequirementChecker.calculateFinalCost(plugin, player, craft);
+            double playerCost = costs[0];
+
+            if (!plugin.getCurrencyManager().has(player, "vault", playerCost)) {
+                event.setCancelled(true);
+                notifyOnce(player, craft.getId(), "<red>No tienes suficiente dinero para pagar el coste.</red>");
+                return;
+            }
+            if (!plugin.getCurrencyManager().withdraw(player, "vault", playerCost)) {
+                event.setCancelled(true);
+                notifyOnce(player, craft.getId(), "<red>No se pudo cobrar el coste del craft.</red>");
+                return;
+            }
+            String taxRecipient = plugin.getConfig().getString("economy.tax-recipient", "");
+            if (costs[1] > 0 && !taxRecipient.isBlank()) {
+                plugin.logInfo("Impuesto de " + costs[1] + " recogido para el servidor");
+            }
+
+            if (!RequirementChecker.consumeItems(plugin, player, craft)) {
+                event.setCancelled(true);
+                notifyOnce(player, craft.getId(), "<red>No tienes los ítems necesarios para completar el craft.</red>");
+                return;
+            }
+
+            plugin.getStats().addMoneySpent(player, craft.getId(), costs[0]);
         }
 
         plugin.getCooldowns().mark(player, craft);

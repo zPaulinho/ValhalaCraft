@@ -30,6 +30,12 @@ public class CraftRequirements {
     private String permission;
     private String mission;
     private final List<RequiredItem> items = new ArrayList<>();
+    /** Ítems que se consumen (entregan) al completar el craft, no solo se comprueban. */
+    private List<RequiredItem> consumableItems = new ArrayList<>();
+    /** Permiso que otorga descuento en el coste del craft. */
+    private String discountPermission;
+    /** Porcentaje de descuento (0-100) si se cumple el permiso de descuento. */
+    private int discountPercentage;
 
     // --- Carga / guardado ---
 
@@ -60,6 +66,24 @@ public class CraftRequirements {
                 }
             }
         }
+        Object rawConsumable = map.get("consumable-items");
+        if (rawConsumable instanceof List<?> list) {
+            for (Object entry : list) {
+                RequiredItem item = RequiredItem.load(entry);
+                if (item != null) {
+                    requirements.consumableItems.add(item);
+                }
+            }
+        }
+        Object discountPerm = map.get("discount-permission");
+        if (discountPerm != null && !String.valueOf(discountPerm).isBlank()) {
+            requirements.discountPermission = String.valueOf(discountPerm).trim();
+        }
+        Object discountPct = map.get("discount-percentage");
+        if (discountPct != null) {
+            requirements.discountPercentage = Math.max(0, Math.min(100,
+                    (int) asDouble(discountPct, 0)));
+        }
         return requirements;
     }
 
@@ -84,6 +108,19 @@ public class CraftRequirements {
             }
             map.put("items", list);
         }
+        if (!consumableItems.isEmpty()) {
+            List<Map<String, Object>> list = new ArrayList<>();
+            for (RequiredItem item : consumableItems) {
+                list.add(item.toMap());
+            }
+            map.put("consumable-items", list);
+        }
+        if (discountPermission != null && !discountPermission.isBlank()) {
+            map.put("discount-permission", discountPermission);
+        }
+        if (discountPercentage > 0) {
+            map.put("discount-percentage", discountPercentage);
+        }
         return map;
     }
 
@@ -96,6 +133,11 @@ public class CraftRequirements {
         for (RequiredItem item : items) {
             copy.items.add(item.copy());
         }
+        for (RequiredItem item : consumableItems) {
+            copy.consumableItems.add(item.copy());
+        }
+        copy.discountPermission = discountPermission;
+        copy.discountPercentage = discountPercentage;
         return copy;
     }
 
@@ -103,7 +145,8 @@ public class CraftRequirements {
         return money <= 0 && level <= 0
                 && (permission == null || permission.isBlank())
                 && (mission == null || mission.isBlank())
-                && items.isEmpty();
+                && items.isEmpty()
+                && consumableItems.isEmpty();
     }
 
     // --- Getters y setters ---
@@ -142,6 +185,31 @@ public class CraftRequirements {
 
     public List<RequiredItem> getItems() {
         return items;
+    }
+
+    public List<RequiredItem> getConsumableItems() {
+        return consumableItems;
+    }
+
+    public void setConsumableItems(List<RequiredItem> consumableItems) {
+        this.consumableItems = consumableItems == null ? new ArrayList<>() : new ArrayList<>(consumableItems);
+    }
+
+    public String getDiscountPermission() {
+        return discountPermission;
+    }
+
+    public void setDiscountPermission(String discountPermission) {
+        this.discountPermission = discountPermission == null || discountPermission.isBlank()
+                ? null : discountPermission.trim();
+    }
+
+    public int getDiscountPercentage() {
+        return discountPercentage;
+    }
+
+    public void setDiscountPercentage(int discountPercentage) {
+        this.discountPercentage = Math.max(0, Math.min(100, discountPercentage));
     }
 
     // --- Utilidades ---

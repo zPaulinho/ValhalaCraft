@@ -20,6 +20,26 @@ economy:
   # y coste: <cantidad> en su archivo YAML.
   enabled: false
 
+  # IMPUESTO DEL SERVIDOR (comisión sobre cada cobro de craft)
+  # Porcentaje del coste que se retiene para el servidor (0-100).
+  tax-percentage: 0
+  # Jugador o cuenta donde se depositan los impuestos (vacío = no se deposita).
+  tax-recipient: ""
+
+  # MONEDAS MÚLTIPLES (configuración en gui.yml también usa estos símbolos)
+  # Vault es la moneda por defecto. Se pueden añadir monedas basadas en ítems.
+  currencies:
+    vault:
+      enabled: true
+      symbol: "$"
+      type: vault
+    emeralds:
+      enabled: false
+      symbol: "💎"
+      type: item
+      item: EMERALD
+      amount-per-unit: 1
+
 # ---------------------------------------------------------------------------
 # REQUISITOS DE DESBLOQUEO (requirements)
 # No se gasta nada: solo se comprueba que el jugador tenga el dinero, nivel,

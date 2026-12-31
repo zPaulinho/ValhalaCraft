@@ -299,4 +299,117 @@ public final class RequirementChecker {
     public static String materialName(Material material) {
         return material == null ? "?" : material.name();
     }
+
+    /**
+     * Consume los ítems configurados como {@code consumable-items} del inventario
+     * del jugador. Devuelve true si se pudieron consumir todos.
+     */
+    public static boolean consumeItems(ValhalaCraftPlugin plugin, Player player,
+                                       CraftRecipe craft) {
+        if (player == null || craft == null) {
+            return true;
+        }
+        CraftRequirements requirements = craft.getRequirements();
+        if (requirements.getConsumableItems().isEmpty()) {
+            return true;
+        }
+        // Comprobar primero que tiene suficientes de cada ítem
+        for (CraftRequirements.RequiredItem item : requirements.getConsumableItems()) {
+            int have = countItems(player, item);
+            if (have < item.getAmount()) {
+                return false;
+            }
+        }
+        // Consumir los ítems
+        for (CraftRequirements.RequiredItem item : requirements.getConsumableItems()) {
+            int needed = item.getAmount();
+            ItemStack target = CraftRecipe.buildItem(item.getMaterial(), 1);
+            if (target == null) {
+                continue;
+            }
+            for (org.bukkit.inventory.ItemStack stack : player.getInventory().getStorageContents()) {
+                if (stack == null || stack.getType() == Material.AIR) {
+                    continue;
+                }
+                if (stack.isSimilar(target) || (CraftRecipe.tagOf(target) != null
+                        && CraftRecipe.tagOf(target).isTagged(stack.getType()))) {
+                    int take = Math.min(stack.getAmount(), needed);
+                    stack.setAmount(stack.getAmount() - take);
+                    needed -= take;
+                    if (needed <= 0) {
+                        break;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Calcula el coste final del craft aplicando descuentos por permiso e
+     * impuestos del servidor.
+     *
+     * @return un array con [costeParaJugador, impuestoServidor, porcentajeDescuento, porcentajeImpuesto]
+     */
+    public static double[] calculateFinalCost(ValhalaCraftPlugin plugin, Player player,
+                                              CraftRecipe craft) {
+        double baseCost = craft.getCost();
+        double discountPct = 0;
+        if (craft.getRequirements().getDiscountPermission() != null
+                && !craft.getRequirements().getDiscountPermission().isBlank()
+                && player.hasPermission(craft.getRequirements().getDiscountPermission())) {
+            discountPct = craft.getRequirements().getDiscountPercentage();
+        }
+        double discountedCost = baseCost * (1 - discountPct / 100.0);
+
+        CurrencyManager.TaxResult tax = plugin.getCurrencyManager().applyTax(discountedCost,
+                craft.getRequirements().getDiscountPermission() != null
+                        && plugin.getCurrencyManager() != null ? "vault" : "vault");
+
+        return new double[] {
+                tax.netAmount,      // coste para el jugador
+                tax.taxAmount,      // impuesto para el servidor
+                discountPct,        // porcentaje de descuento aplicado
+                tax.taxPercentage   // porcentaje de impuesto
+        };
+    }
+
+    /** Líneas de lore con descuento e impuesto (para menús). */
+    public static List<String> loreLinesWithTax(ValhalaCraftPlugin plugin, Player player,
+                                                CraftRecipe craft) {
+        List<String> lines = loreLines(plugin, craft);
+        if (craft.getCost() <= 0) {
+            return lines;
+        }
+        double[] costs = calculateFinalCost(plugin, player, craft);
+        double baseCost = craft.getCost();
+        double playerCost = costs[0];
+        double taxAmount = costs[1];
+        double discountPct = costs[2];
+        double taxPct = costs[3];
+
+        if (discountPct > 0 && player.hasPermission(
+                craft.getRequirements().getDiscountPermission())) {
+            lines.add(themeColor(plugin, "discount") + "Descuento: &f-" + (int) discountPct + "%");
+            lines.add(themeColor(plugin, "info") + "Coste base: &f"
+                    + plugin.getCurrencyManager().format(baseCost, "vault"));
+        }
+        lines.add(themeColor(plugin, "info") + "Tu coste: &f"
+                + plugin.getCurrencyManager().format(playerCost, "vault"));
+        if (taxAmount > 0) {
+            lines.add(themeColor(plugin, "warning") + "Impuesto servidor: &f"
+                    + plugin.getCurrencyManager().format(taxAmount, "vault")
+                    + " &7(" + (int) taxPct + "%)");
+        }
+        return lines;
+    }
+
+    private static String themeColor(ValhalaCraftPlugin plugin, String key) {
+        switch (key) {
+            case "discount": return "&a";
+            case "info": return "&7";
+            case "warning": return "&e";
+            default: return "&7";
+        }
+    }
 }

@@ -6,6 +6,7 @@ import com.valhala.craft.manager.CraftManager;
 import com.valhala.craft.model.CraftRecipe;
 import com.valhala.craft.model.ItemResult;
 import com.valhala.craft.util.Feedback;
+import com.valhala.craft.util.GuiTheme;
 import com.valhala.craft.util.Text;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -70,6 +71,7 @@ public class CraftGUI {
     private final Inventory inventory;
     private final CraftRecipe recipe;
     private final NamespacedKey uiKey;
+    private final GuiTheme theme;
 
     public CraftGUI(ValhalaCraftPlugin plugin, Player player, CraftListener craftListener, String craftId) {
         this.plugin = plugin;
@@ -77,6 +79,7 @@ public class CraftGUI {
         this.craftListener = craftListener;
         this.craftId = craftId;
         this.uiKey = new NamespacedKey(plugin, "ui_tag");
+        this.theme = plugin.guiTheme();
 
         this.inventory = Bukkit.createInventory(null, SIZE,
                 Text.deserialize("<b><color:#00FF30>Craft</color></b> <dark_gray>·</dark_gray> <white>"
@@ -347,13 +350,7 @@ public class CraftGUI {
     }
 
     private ItemStack createFiller() {
-        ItemStack item = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
-        ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            meta.displayName(Component.empty());
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-            item.setItemMeta(meta);
-        }
+        ItemStack item = theme.createFiller();
         return tagUi(item, "filler");
     }
 
@@ -362,7 +359,7 @@ public class CraftGUI {
     }
 
     public ItemStack createResultPlaceholder() {
-        return createSlotItem(Material.YELLOW_STAINED_GLASS_PANE, "&eResultado", "result");
+        return theme.createResultPlaceholder(theme.loreColor + "Resultado");
     }
 
     private ItemStack createSlotItem(Material material, String name, String tag) {
@@ -377,13 +374,13 @@ public class CraftGUI {
     }
 
     private ItemStack createButton(Material material, String name, String... desc) {
+        java.util.List<Component> lore = new java.util.ArrayList<>();
+        for (String line : desc) {
+            lore.add(Text.deserialize(theme.loreColor + line));
+        }
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            List<Component> lore = new ArrayList<>();
-            for (String line : desc) {
-                lore.add(Text.deserialize(line));
-            }
             meta.displayName(Text.deserialize(name));
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
@@ -424,14 +421,14 @@ public class CraftGUI {
         }
         String label = switch (CraftRecipe.normalizeType(recipe.getType())) {
             case "smithing" -> switch (slot) {
-                case 11 -> "&bPlantilla";
-                case 12 -> "&bBase";
-                default -> "&bAditivo";
+                case 11 -> theme.loreColor + "Plantilla";
+                case 12 -> theme.loreColor + "Base";
+                default -> theme.loreColor + "Aditivo";
             };
-            case "furnace", "smoker", "blast_furnace", "campfire", "stonecutter" -> "&7Entrada";
-            default -> "&7Ingrediente";
+            case "furnace", "smoker", "blast_furnace", "campfire", "stonecutter" -> theme.loreColor + "Entrada";
+            default -> theme.loreColor + "Ingrediente";
         };
-        return createSlotItem(Material.GRAY_STAINED_GLASS_PANE, label, "grid");
+        return theme.createGridPlaceholder(label);
     }
 
     // --- Acciones ---

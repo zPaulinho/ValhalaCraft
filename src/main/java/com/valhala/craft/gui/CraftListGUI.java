@@ -4,6 +4,7 @@ import com.valhala.craft.ValhalaCraftPlugin;
 import com.valhala.craft.integration.RequirementChecker;
 import com.valhala.craft.listener.CraftListener;
 import com.valhala.craft.model.CraftRecipe;
+import com.valhala.craft.util.GuiTheme;
 import com.valhala.craft.util.Text;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -91,6 +92,7 @@ public class CraftListGUI {
     private final ValhalaCraftPlugin plugin;
     private final Player player;
     private final CraftListener listener;
+    private final GuiTheme theme;
     private final Inventory inventory;
     private final Map<Integer, String> craftSlots = new LinkedHashMap<>();
 
@@ -108,10 +110,11 @@ public class CraftListGUI {
         this.plugin = plugin;
         this.player = player;
         this.listener = listener;
+        this.theme = plugin.guiTheme();
         this.filter = filter == null ? "" : filter.trim();
         this.craftFilter = Filter.ALL;
         this.inventory = Bukkit.createInventory(null, SIZE,
-                Text.deserialize("<bold>Crafts</bold> <dark_gray>·</dark_gray> <white>"
+                Text.deserialize("<bold>" + theme.listTitleColor + "Crafts</bold> <dark_gray>·</dark_gray> <white>"
                         + plugin.getCraftManager().getCraftCount() + "</white>"));
         refresh();
     }
@@ -157,35 +160,43 @@ public class CraftListGUI {
             slot++;
         }
 
-        inventory.setItem(SEARCH_SLOT, createInfo(Material.OAK_SIGN, "&bBuscar",
-                filter.isEmpty() ? "&7Escribe en el chat el texto a buscar."
-                        : "&7Filtro: &f" + filter,
-                "&7Clic para cambiar el filtro."));
+        inventory.setItem(SEARCH_SLOT, createInfo(Material.OAK_SIGN,
+                theme.infoColor + "Buscar",
+                theme.infoColor + (filter.isEmpty() ? "Escribe en el chat el texto a buscar."
+                        : "Filtro: " + filter),
+                theme.infoColor + "Clic para cambiar el filtro."));
         if (page > 0) {
-            inventory.setItem(PREV_SLOT, createInfo(Material.ARROW, "&ePágina anterior",
-                    "&7Página &f" + page + "&7/&f" + totalPages));
+            inventory.setItem(PREV_SLOT, createInfo(Material.ARROW,
+                    theme.successColor + "Página anterior",
+                    theme.infoColor + "Página " + page + "/" + totalPages));
         }
-        inventory.setItem(SORT_SLOT, createInfo(Material.HOPPER, "&6Orden: &f" + sort.label(),
-                "&7Clic para cambiar el orden.",
-                "&7Actual: &f" + sort.label()));
-        inventory.setItem(INFO_SLOT, createInfo(Material.PAPER, "&fCrafts",
-                "&7Total: &f" + plugin.getCraftManager().getCraftCount(),
-                "&7Mostrados: &f" + entries.size(),
-                "&7Página: &f" + (page + 1) + "&7/&f" + totalPages,
-                "&7Registrados: &a" + plugin.getCraftManager().getRegisteredCount(),
-                "&7Inválidos: &c" + plugin.getCraftManager().getInvalidCount()));
-        inventory.setItem(CLOSE_SLOT, createInfo(Material.BARRIER, "&cCerrar",
-                "&7Cierra este menú."));
+        inventory.setItem(SORT_SLOT, createInfo(Material.HOPPER,
+                theme.infoColor + "Orden: " + sort.label(),
+                theme.infoColor + "Clic para cambiar el orden.",
+                theme.infoColor + "Actual: " + sort.label()));
+        inventory.setItem(INFO_SLOT, createInfo(Material.PAPER,
+                theme.infoColor + "Crafts",
+                theme.infoColor + "Total: " + plugin.getCraftManager().getCraftCount(),
+                theme.infoColor + "Mostrados: " + entries.size(),
+                theme.infoColor + "Página: " + (page + 1) + "/" + totalPages,
+                theme.successColor + "Registrados: " + plugin.getCraftManager().getRegisteredCount(),
+                theme.errorColor + "Inválidos: " + plugin.getCraftManager().getInvalidCount()));
+        inventory.setItem(CLOSE_SLOT, createInfo(Material.BARRIER,
+                theme.errorColor + "Cerrar",
+                theme.infoColor + "Cierra este menú."));
         if (page < totalPages - 1) {
-            inventory.setItem(NEXT_SLOT, createInfo(Material.ARROW, "&ePágina siguiente",
-                    "&7Página &f" + (page + 2) + "&7/&f" + totalPages));
+            inventory.setItem(NEXT_SLOT, createInfo(Material.ARROW,
+                    theme.successColor + "Página siguiente",
+                    theme.infoColor + "Página " + (page + 2) + "/" + totalPages));
         }
-        inventory.setItem(CREATE_SLOT, createInfo(Material.WRITABLE_BOOK, "&aCrear un craft",
-                "&7Usa &f/vc crear <nombre>&7 para empezar uno nuevo.",
-                "&7Luego coloca la cuadrícula 3x3 y guarda."));
-        inventory.setItem(FILTER_SLOT, createInfo(Material.COMPARATOR, "&5Filtro: &f" + craftFilter.label(),
-                "&7" + craftFilter.desc(),
-                "&7Clic para cambiar el filtro."));
+        inventory.setItem(CREATE_SLOT, createInfo(Material.WRITABLE_BOOK,
+                theme.successColor + "Crear un craft",
+                theme.infoColor + "Usa /vc crear <nombre> para empezar uno nuevo.",
+                theme.infoColor + "Luego coloca la cuadrícula 3x3 y guarda."));
+        inventory.setItem(FILTER_SLOT, createInfo(Material.COMPARATOR,
+                theme.infoColor + "Filtro: " + craftFilter.label(),
+                theme.infoColor + craftFilter.desc(),
+                theme.infoColor + "Clic para cambiar el filtro."));
     }
 
     private boolean matches(String id, CraftRecipe recipe) {
@@ -270,28 +281,39 @@ public class CraftListGUI {
         }
 
         List<Component> lore = new ArrayList<>();
-        lore.add(Text.deserialize("<gray>ID: <white>" + id + "</white>"));
-        lore.add(Text.deserialize("<gray>Tipo: <white>" + CraftRecipe.typeLabel(recipe.getType()) + "</white>"));
-        lore.add(Text.deserialize("<gray>Ingredientes: <white>" + recipe.getIngredients().size() + "</white>"));
+        lore.add(Text.deserialize(theme.infoColor + "ID: <white>" + id + "</white>"));
+        lore.add(Text.deserialize(theme.infoColor + "Tipo: <white>"
+                + CraftRecipe.typeLabel(recipe.getType()) + "</white>"));
+        lore.add(Text.deserialize(theme.infoColor + "Ingredientes: <white>"
+                + recipe.getIngredients().size() + "</white>"));
         if (recipe.getCost() > 0) {
-            lore.add(Text.deserialize("<gray>Coste: <white>"
+            lore.add(Text.deserialize(theme.infoColor + "Coste: <white>"
                     + com.valhala.craft.integration.EconomyHook.format(recipe.getCost()) + "</white>"));
         }
         if (recipe.getCooldown() > 0) {
-            lore.add(Text.deserialize("<gray>Cooldown: <white>" + recipe.getCooldown() + "s</white>"));
+            lore.add(Text.deserialize(theme.infoColor + "Cooldown: <white>"
+                    + recipe.getCooldown() + "s</white>"));
         }
         if (!recipe.getRequirements().isEmpty()) {
-            lore.add(Text.deserialize("<gray>Requisitos: <white>"
+            lore.add(Text.deserialize(theme.infoColor + "Requisitos: <white>"
                     + requirementSummary(recipe) + "</white>"));
         }
+        if (recipe.getDailyLimit() > 0) {
+            lore.add(Text.deserialize(theme.infoColor + "Límite diario: <white>"
+                    + recipe.getDailyLimit() + "</white>"));
+        }
+        if (recipe.getStock() > 0) {
+            lore.add(Text.deserialize(theme.infoColor + "Stock diario: <white>"
+                    + recipe.getStock() + "</white>"));
+        }
         if (error == null) {
-            lore.add(Text.deserialize("<green>✔ Registrado en la mesa de crafteo</green>"));
+            lore.add(Text.deserialize(theme.successColor + "✔ Registrado en la mesa de crafteo"));
         } else {
-            lore.add(Text.deserialize("<red>✘ " + error + "</red>"));
+            lore.add(Text.deserialize(theme.errorColor + "✘ " + error));
         }
         lore.add(Component.empty());
-        lore.add(Text.deserialize("<yellow>Clic izquierdo:</yellow> <gray>editar</gray>"));
-        lore.add(Text.deserialize("<red>Clic derecho:</red> <gray>eliminar</gray>"));
+        lore.add(Text.deserialize(theme.infoColor + "Clic izquierdo:</yellow> <gray>editar</gray>"));
+        lore.add(Text.deserialize(theme.infoColor + "Clic derecho:</red> <gray>eliminar</gray>"));
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         item.setItemMeta(meta);
@@ -304,7 +326,7 @@ public class CraftListGUI {
         if (meta != null) {
             List<Component> lore = new ArrayList<>();
             for (String line : desc) {
-                lore.add(Text.deserialize(line));
+                lore.add(Text.deserialize(theme.loreColor + line));
             }
             meta.displayName(Text.deserialize(name));
             meta.lore(lore);

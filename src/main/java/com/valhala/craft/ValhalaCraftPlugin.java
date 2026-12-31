@@ -14,6 +14,7 @@ import com.valhala.craft.manager.CraftStats;
 import com.valhala.craft.manager.MissionHud;
 import com.valhala.craft.manager.MissionManager;
 import com.valhala.craft.manager.CraftManager;
+import com.valhala.craft.util.GuiTheme;
 import com.valhala.craft.util.Messages;
 import com.valhala.craft.util.Text;
 import net.kyori.adventure.text.Component;
@@ -51,6 +52,7 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
     private BukkitTask hudTask;
     private BukkitTask autosaveTask;
     private ValhalaCraftExpansion placeholderExpansion;
+    private GuiTheme guiTheme;
 
     @Override
     public void onEnable() {
@@ -60,6 +62,8 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
         saveResource("crafts/ejemplo.yml", false);
         saveResource("messages/messages_es.yml", false);
         saveResource("messages/messages_en.yml", false);
+        saveResource("gui.yml", false);
+        guiTheme = GuiTheme.load(this);
 
         craftManager = new CraftManager(this);
         stats = new CraftStats(this);
@@ -252,6 +256,11 @@ public final class ValhalaCraftPlugin extends JavaPlugin {
 
     public MiniMessage miniMessage() {
         return mini;
+    }
+
+    /** Tema de colores de la GUI cargado desde gui.yml. */
+    public GuiTheme guiTheme() {
+        return guiTheme;
     }
 
     /** Componente con el nombre del plugin en el color del plugin. */

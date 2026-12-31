@@ -159,3 +159,28 @@ debug:
   log-craft-events: false
   log-mission-events: false
   log-enchant-events: false
+
+# ---------------------------------------------------------------------------
+# TEMA DE LA GUI (gui)
+# ---------------------------------------------------------------------------
+# Colores y materiales de las interfaces gráficas del plugin.
+# Estos valores se pueden sobrescribir en plugins/ValhalaCraft/config.yml.
+# ---------------------------------------------------------------------------
+gui:
+  theme:
+    filler-material: BLACK_STAINED_GLASS_PANE
+    grid-placeholder-material: GRAY_STAINED_GLASS_PANE
+    result-placeholder-material: YELLOW_STAINED_GLASS_PANE
+    editor-title-color: "#00FF30"
+    list-title-color: "#FFFFFF"
+    button-save-color: "&a"
+    button-cancel-color: "&c"
+    button-clear-color: "&e"
+    button-type-color: "&9"
+    button-requirements-color: "&d"
+    button-create-color: "&a"
+    button-close-color: "&c"
+    lore-color: "&7"
+    error-color: "&c"
+    success-color: "&a"
+    info-color: "&f"

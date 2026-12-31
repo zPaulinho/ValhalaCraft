@@ -1,0 +1,33 @@
+# ============================================================================
+# TEMA DE COLORES DE VALHALACRAFT GUI
+# Autor: zPaulinho
+# ============================================================================
+# Personaliza los colores y materiales de las interfaces gráficas.
+# Edita estos valores para adaptar la GUI al estilo de tu servidor.
+# ============================================================================
+
+gui:
+  theme:
+    # Materiales
+    filler-material: BLACK_STAINED_GLASS_PANE
+    grid-placeholder-material: GRAY_STAINED_GLASS_PANE
+    result-placeholder-material: YELLOW_STAINED_GLASS_PANE
+
+    # Colores de texto (formato MiniMessage o &códigos)
+    editor-title-color: "#00FF30"
+    list-title-color: "#FFFFFF"
+
+    # Colores de botones (&códigos de color de Minecraft)
+    button-save-color: "&a"
+    button-cancel-color: "&c"
+    button-clear-color: "&e"
+    button-type-color: "&9"
+    button-requirements-color: "&d"
+    button-create-color: "&a"
+    button-close-color: "&c"
+
+    # Colores de lore / texto de información
+    lore-color: "&7"
+    error-color: "&c"
+    success-color: "&a"
+    info-color: "&f"
